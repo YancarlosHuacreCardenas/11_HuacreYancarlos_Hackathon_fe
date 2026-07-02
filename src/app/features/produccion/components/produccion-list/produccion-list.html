@@ -1,0 +1,712 @@
+<div class="main-container">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Gestión de Producción</h1>
+      <span class="page-subtitle">Supervisión y control del vivero y etapas de crecimiento</span>
+    </div>
+    
+    <button class="btn btn-primary" (click)="activeTab === 'batches' ? openCreateBatch() : openCreateStage()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Registrar {{ activeTab === 'batches' ? 'Lote' : 'Etapa' }}</span>
+    </button>
+  </div>
+
+  <!-- ── Dual Tab Switcher ── -->
+  <div class="tab-container">
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'batches'" 
+      (click)="onTabChange('batches')"
+    >
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" class="tab-icon">
+        <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m12 0V5a2 2 0 00-2-2H7a2 2 0 00-2 2v2m14 0h-4M5 7h4m1.5 4h3" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      Lotes de Producción
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'stages'" 
+      (click)="onTabChange('stages')"
+    >
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" class="tab-icon">
+        <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      Etapas de Producción
+    </button>
+  </div>
+
+  <!-- ── STATS SECTION ── -->
+  <!-- Batches Stats -->
+  @if (activeTab === 'batches') {
+    <div class="stats-grid animate-fade">
+      <div class="stat-card">
+        <div class="stat-icon icon-purple">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M19 11H5m14 0a2 2 0 012 2v6" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">TOTAL LOTES</div>
+          <div class="stat-value">{{ batchStats.total }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-amber">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M12 8v4l3 3" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">PENDIENTES</div>
+          <div class="stat-value">{{ batchStats.pendiente }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-purple">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">EN PROCESO</div>
+          <div class="stat-value">{{ batchStats.enProceso }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-green">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M9 12l2 2 4-4" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">COMPLETADOS</div>
+          <div class="stat-value">{{ batchStats.completado }}</div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Stages Stats -->
+  @if (activeTab === 'stages') {
+    <div class="stats-grid animate-fade">
+      <div class="stat-card">
+        <div class="stat-icon icon-purple">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M9 19v-6a2 2 0 00-2-2H5" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">TOTAL ETAPAS</div>
+          <div class="stat-value">{{ stageStats.total }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-green">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">TOTAL ENTRADA</div>
+          <div class="stat-value">{{ stageStats.totalEntrada }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-red">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">TOTAL PÉRDIDAS</div>
+          <div class="stat-value">{{ stageStats.totalPerdidas }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-amber">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">% PÉRDIDA PROMEDIO</div>
+          <div class="stat-value">{{ stageStats.porcentajePerdida }}</div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── FILTERS BAR ── -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <input 
+        class="search-input" 
+        type="text" 
+        [placeholder]="activeTab === 'batches' ? 'Buscar lote por producto, responsable...' : 'Buscar etapa, producto, observacion...'"
+        [ngModel]="searchQuery"
+        (ngModelChange)="onSearch($event)"
+      >
+    </div>
+
+    <!-- Batch Filters -->
+    @if (activeTab === 'batches') {
+      <div class="filter-wrapper animate-fade">
+        <svg class="filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" stroke-width="1.8"/>
+        </svg>
+        <select class="filter-select" [(ngModel)]="filterStatus" (change)="onFilterStatusChange()">
+          <option value="all">Todos los estados</option>
+          <option value="PENDIENTE">PENDIENTE</option>
+          <option value="EN PROCESO">EN PROCESO</option>
+          <option value="COMPLETADO">COMPLETADO</option>
+        </select>
+      </div>
+    }
+
+    <!-- Stage Filters -->
+    @if (activeTab === 'stages') {
+      <div class="filter-wrapper animate-fade">
+        <svg class="filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414" stroke-width="1.8"/>
+        </svg>
+        <select class="filter-select" [(ngModel)]="filterStageName" (change)="onFilterStageChange()">
+          <option value="">Todas las etapas</option>
+          <option value="Germinación">Germinación</option>
+          <option value="Injerto">Injerto</option>
+          <option value="Enraizamiento">Enraizamiento</option>
+          <option value="Trasplante">Trasplante</option>
+          <option value="Crecimiento">Crecimiento</option>
+        </select>
+      </div>
+    }
+
+    <!-- Badge indicating filtered results count -->
+    <div class="results-badge">
+      <span class="count">{{ activeTab === 'batches' ? filteredBatches.length : filteredStages.length }}</span>
+      <span class="label">Resultados</span>
+    </div>
+  </div>
+
+  <!-- ── LOADING STATE ── -->
+  @if (isLoading) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <h3>Cargando información...</h3>
+      <p>Por favor espera un momento.</p>
+    </div>
+  } @else {
+    
+    <!-- ── BATCHES GRID ── -->
+    @if (activeTab === 'batches') {
+      @if (filteredBatches.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <h3>No se encontraron lotes</h3>
+          <p>Prueba ajustando los filtros o registra uno nuevo.</p>
+        </div>
+      } @else {
+        <div class="products-grid">
+          @for (batch of paginatedBatches; track batch.batchId) {
+            <div class="product-card">
+              <!-- Header -->
+              <span class="status-badge" [ngClass]="getBadgeClass(batch.status)">
+                <span class="dot"></span> {{ batch.status }}
+              </span>
+              
+              <div class="product-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" stroke-width="1.8"/>
+                </svg>
+              </div>
+
+              <!-- Content -->
+              <div class="product-name">Lote #{{ batch.batchId }} - {{ batch.productSale?.productName || 'Producto sin Nombre' }}</div>
+              <div class="product-meta">Detalle Pedido ID: {{ batch.orderDetail?.idOrderDetail }}</div>
+
+              <div class="data-boxes">
+                <div class="data-box">
+                  <span class="box-label">Cant. Inicial</span>
+                  <span class="box-value">{{ batch.quantityInitial }} und</span>
+                </div>
+                <div class="data-box">
+                  <span class="box-label">Fecha Inicio</span>
+                  <span class="box-value text-green">{{ formatDate(batch.startDate) }}</span>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <span class="info-label">Fecha Estimada:</span>
+                <span class="info-val">{{ formatDate(batch.estimatedReadyDate) }}</span>
+              </div>
+
+              <div class="employee-bar">
+                <div class="user-pill">
+                  <div class="user-avatar" [ngClass]="getAvatarColor(batch.employee?.employeeId)">
+                    {{ getInitials(batch.employee?.name, batch.employee?.lastName) }}
+                  </div>
+                  <span class="user-name">{{ batch.employee?.name }} {{ batch.employee?.lastName }}</span>
+                </div>
+              </div>
+
+              @if (batch.observations) {
+                <div class="obs-box">
+                  <strong>Observaciones:</strong> {{ batch.observations }}
+                </div>
+              }
+
+              <!-- Actions -->
+              <div class="card-actions">
+                <button class="action-btn edit" (click)="openEditBatch(batch)">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-width="2"/>
+                  </svg>
+                  Editar
+                </button>
+                <button class="action-btn delete" (click)="openDeleteBatch(batch)">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7" stroke-width="2"/>
+                  </svg>
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- ── STAGES GRID ── -->
+    @if (activeTab === 'stages') {
+      @if (filteredStages.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">📈</div>
+          <h3>No se encontraron etapas</h3>
+          <p>Prueba cambiando el filtro de etapas o registra una nueva.</p>
+        </div>
+      } @else {
+        <div class="products-grid">
+          @for (stage of paginatedStages; track stage.stageId) {
+            <div class="product-card">
+              <!-- Header -->
+              <span class="status-badge active">
+                <span class="dot"></span> {{ stage.stageName }}
+              </span>
+              
+              <div class="product-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6" stroke-width="1.8"/>
+                </svg>
+              </div>
+
+              <!-- Content -->
+              <div class="product-name">Etapa #{{ stage.stageId }}</div>
+              <div class="product-meta">Lote #{{ stage.productionBatch?.batchId }} - {{ stage.productionBatch?.productSale?.productName }}</div>
+
+              <div class="data-boxes">
+                <div class="data-box">
+                  <span class="box-label">Entrada</span>
+                  <span class="box-value">{{ stage.quantityIn }} und</span>
+                </div>
+                <div class="data-box">
+                  <span class="box-label">Pérdida</span>
+                  <span class="box-value text-red">{{ stage.quantityLost }} und</span>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <span class="info-label">Fecha Inicio:</span>
+                <span class="info-val text-green">{{ formatDate(stage.startDate) }}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Fecha Fin:</span>
+                <span class="info-val">{{ formatDate(stage.endDate) }}</span>
+              </div>
+
+              <div class="employee-bar">
+                <div class="user-pill">
+                  <div class="user-avatar" [ngClass]="getAvatarColor(stage.employee?.employeeId)">
+                    {{ getInitials(stage.employee?.name, stage.employee?.lastName) }}
+                  </div>
+                  <span class="user-name">{{ stage.employee?.name }} {{ stage.employee?.lastName }}</span>
+                </div>
+              </div>
+
+              @if (stage.observations) {
+                <div class="obs-box">
+                  <strong>Observaciones:</strong> {{ stage.observations }}
+                </div>
+              }
+
+              <!-- Actions -->
+              <div class="card-actions">
+                <button class="action-btn edit" (click)="openEditStage(stage)">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-width="2"/>
+                  </svg>
+                  Editar
+                </button>
+                <button class="action-btn delete" (click)="openDeleteStage(stage)">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7" stroke-width="2"/>
+                  </svg>
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- ── PAGINATION ── -->
+    @if (pageNumbers.length > 1) {
+      <div class="pagination">
+        @for (num of pageNumbers; track num) {
+          <button 
+            class="page-btn" 
+            [class.active]="currentPage === num" 
+            (click)="goToPage(num)"
+          >
+            {{ num }}
+          </button>
+        }
+      </div>
+    }
+
+  }
+
+</div>
+
+<!-- =====================================================
+     ── MODAL: CREATE / EDIT BATCH ──
+===================================================== -->
+@if (modalMode === 'createBatch' || modalMode === 'editBatch') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">{{ modalMode === 'createBatch' ? 'Nuevo Lote de Producción' : 'Editar Lote de Producción' }}</div>
+          <div class="modal-subtitle">Complete los datos requeridos del lote</div>
+        </div>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-grid">
+          
+          <div class="form-group">
+            <label for="b-order">Detalle de Pedido Relacionado *</label>
+            <select id="b-order" class="form-select" [(ngModel)]="batchForm.idOrderDetail" [class.input-error]="errors['idOrderDetail']">
+              <option value="0" disabled>Seleccione Detalle</option>
+              @for (od of orderDetails; track od.idOrderDetail) {
+                <option [value]="od.idOrderDetail">ID: {{ od.idOrderDetail }} - Cant: {{ od.quantity }} (Ped. #{{ od.order?.orderId }})</option>
+              }
+            </select>
+            @if (errors['idOrderDetail']) {
+              <span class="field-error">{{ errors['idOrderDetail'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="b-product">Producto de Venta *</label>
+            <select id="b-product" class="form-select" [(ngModel)]="batchForm.productsSaleId" [class.input-error]="errors['productsSaleId']">
+              <option value="0" disabled>Seleccione Producto</option>
+              @for (prod of productsSale; track prod.productsSaleId) {
+                <option [value]="prod.productsSaleId">{{ prod.productName }}</option>
+              }
+            </select>
+            @if (errors['productsSaleId']) {
+              <span class="field-error">{{ errors['productsSaleId'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="b-emp">Responsable Lote *</label>
+            <select id="b-emp" class="form-select" [(ngModel)]="batchForm.employeeId" [class.input-error]="errors['employeeId']">
+              <option value="0" disabled>Seleccione Empleado</option>
+              @for (emp of employees; track emp.employeeId) {
+                <option [value]="emp.employeeId">{{ emp.name }} {{ emp.lastName }}</option>
+              }
+            </select>
+            @if (errors['employeeId']) {
+              <span class="field-error">{{ errors['employeeId'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="b-qty">Cantidad Inicial *</label>
+            <input 
+              id="b-qty" 
+              type="number" 
+              class="form-input" 
+              placeholder="Ej: 100" 
+              [(ngModel)]="batchForm.quantityInitial" 
+              [class.input-error]="errors['quantityInitial']"
+            >
+            @if (errors['quantityInitial']) {
+              <span class="field-error">{{ errors['quantityInitial'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="b-start">Fecha de Inicio *</label>
+            <input 
+              id="b-start" 
+              type="date" 
+              class="form-input" 
+              [(ngModel)]="batchForm.startDate" 
+              [class.input-error]="errors['startDate']"
+            >
+            @if (errors['startDate']) {
+              <span class="field-error">{{ errors['startDate'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="b-end">Fecha Estimada Listo *</label>
+            <input 
+              id="b-end" 
+              type="date" 
+              class="form-input" 
+              [(ngModel)]="batchForm.estimatedReadyDate" 
+              [class.input-error]="errors['estimatedReadyDate']"
+            >
+            @if (errors['estimatedReadyDate']) {
+              <span class="field-error">{{ errors['estimatedReadyDate'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="b-status">Estado Lote *</label>
+            <select id="b-status" class="form-select" [(ngModel)]="batchForm.status">
+              <option value="PENDIENTE">PENDIENTE</option>
+              <option value="EN PROCESO">EN PROCESO</option>
+              <option value="COMPLETADO">COMPLETADO</option>
+            </select>
+          </div>
+
+          <div class="form-group form-full">
+            <label for="b-obs">Observaciones / Indicaciones *</label>
+            <textarea 
+              id="b-obs" 
+              class="form-input" 
+              rows="3" 
+              placeholder="Indique los detalles especiales del lote de plantas..." 
+              [(ngModel)]="batchForm.observations"
+              [class.input-error]="errors['observations']"
+            ></textarea>
+            @if (errors['observations']) {
+              <span class="field-error">{{ errors['observations'] }}</span>
+            }
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="closeModal()" [disabled]="isSaving">Cancelar</button>
+        <button class="btn btn-primary" (click)="saveBatch()" [disabled]="isSaving">
+          {{ isSaving ? 'Procesando...' : (modalMode === 'createBatch' ? 'Registrar Lote' : 'Guardar Cambios') }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- =====================================================
+     ── MODAL: CREATE / EDIT STAGE ──
+===================================================== -->
+@if (modalMode === 'createStage' || modalMode === 'editStage') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">{{ modalMode === 'createStage' ? 'Nueva Etapa de Producción' : 'Editar Etapa de Producción' }}</div>
+          <div class="modal-subtitle">Configure la etapa de desarrollo de las plantas</div>
+        </div>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-grid">
+          
+          <div class="form-group">
+            <label for="s-batch">Lote de Producción *</label>
+            <select id="s-batch" class="form-select" [(ngModel)]="stageForm.batchId" [class.input-error]="errors['batchId']">
+              <option value="0" disabled>Seleccione Lote</option>
+              @for (b of batches; track b.batchId) {
+                <option [value]="b.batchId">Lote #{{ b.batchId }} - {{ b.productSale?.productName }} ({{ b.quantityInitial }} und)</option>
+              }
+            </select>
+            @if (errors['batchId']) {
+              <span class="field-error">{{ errors['batchId'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="s-name">Etapa a Registrar *</label>
+            <select id="s-name" class="form-select" [(ngModel)]="stageForm.stageName">
+              <option value="Germinación">Germinación</option>
+              <option value="Injerto">Injerto</option>
+              <option value="Enraizamiento">Enraizamiento</option>
+              <option value="Trasplante">Trasplante</option>
+              <option value="Crecimiento">Crecimiento</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="s-emp">Encargado de la Etapa *</label>
+            <select id="s-emp" class="form-select" [(ngModel)]="stageForm.employeeId" [class.input-error]="errors['employeeId']">
+              <option value="0" disabled>Seleccione Empleado</option>
+              @for (emp of employees; track emp.employeeId) {
+                <option [value]="emp.employeeId">{{ emp.name }} {{ emp.lastName }}</option>
+              }
+            </select>
+            @if (errors['employeeId']) {
+              <span class="field-error">{{ errors['employeeId'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="s-in">Cantidad Ingreso *</label>
+            <input 
+              id="s-in" 
+              type="number" 
+              class="form-input" 
+              [(ngModel)]="stageForm.quantityIn" 
+              [class.input-error]="errors['quantityIn']"
+            >
+            @if (errors['quantityIn']) {
+              <span class="field-error">{{ errors['quantityIn'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="s-lost">Cantidad Perdida / Descartada</label>
+            <input 
+              id="s-lost" 
+              type="number" 
+              class="form-input" 
+              [(ngModel)]="stageForm.quantityLost" 
+              [class.input-error]="errors['quantityLost']"
+            >
+            @if (errors['quantityLost']) {
+              <span class="field-error">{{ errors['quantityLost'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="s-start">Fecha de Inicio *</label>
+            <input 
+              id="s-start" 
+              type="date" 
+              class="form-input" 
+              [(ngModel)]="stageForm.startDate" 
+              [class.input-error]="errors['startDate']"
+            >
+            @if (errors['startDate']) {
+              <span class="field-error">{{ errors['startDate'] }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="s-end">Fecha de Fin *</label>
+            <input 
+              id="s-end" 
+              type="date" 
+              class="form-input" 
+              [(ngModel)]="stageForm.endDate" 
+              [class.input-error]="errors['endDate']"
+            >
+            @if (errors['endDate']) {
+              <span class="field-error">{{ errors['endDate'] }}</span>
+            }
+          </div>
+
+          <div class="form-group form-full">
+            <label for="s-obs">Observaciones / Estado del Esqueje *</label>
+            <textarea 
+              id="s-obs" 
+              class="form-input" 
+              rows="3" 
+              placeholder="Indique las condiciones climáticas, estado de fitosanidad, etc..." 
+              [(ngModel)]="stageForm.observations"
+              [class.input-error]="errors['observations']"
+            ></textarea>
+            @if (errors['observations']) {
+              <span class="field-error">{{ errors['observations'] }}</span>
+            }
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="closeModal()" [disabled]="isSaving">Cancelar</button>
+        <button class="btn btn-primary" (click)="saveStage()" [disabled]="isSaving">
+          {{ isSaving ? 'Procesando...' : (modalMode === 'createStage' ? 'Registrar Etapa' : 'Guardar Cambios') }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- =====================================================
+     ── MODAL: CONFIRM DELETE BATCH ──
+===================================================== -->
+@if (modalMode === 'deleteBatch') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-sm" (click)="$event.stopPropagation()">
+      <h3>¿Eliminar Lote de Producción?</h3>
+      <p>Esta acción eliminará de forma permanente el lote #{{ selectedBatch?.batchId }} y podría fallar si está referenciado por etapas activas.</p>
+      
+      <div class="modal-btns">
+        <button class="btn btn-ghost" (click)="closeModal()" [disabled]="isSaving">Cancelar</button>
+        <button class="btn btn-danger" (click)="deleteBatch()" [disabled]="isSaving">
+          {{ isSaving ? 'Procesando...' : 'Eliminar Permanentemente' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- =====================================================
+     ── MODAL: CONFIRM DELETE STAGE ──
+===================================================== -->
+@if (modalMode === 'deleteStage') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-sm" (click)="$event.stopPropagation()">
+      <h3>¿Eliminar Etapa de Desarrollo?</h3>
+      <p>Esta acción eliminará de forma permanente la etapa #{{ selectedStage?.stageId }}. Esta acción no se puede deshacer.</p>
+      
+      <div class="modal-btns">
+        <button class="btn btn-ghost" (click)="closeModal()" [disabled]="isSaving">Cancelar</button>
+        <button class="btn btn-danger" (click)="deleteStage()" [disabled]="isSaving">
+          {{ isSaving ? 'Procesando...' : 'Eliminar Etapa' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- =====================================================
+     ── TOAST NOTIFICATIONS ──
+===================================================== -->
+<div class="toast-container">
+  @for (toast of toasts; track toast.id) {
+    <div class="toast" [ngClass]="toast.type">
+      {{ toast.msg }}
+    </div>
+  }
+</div>

@@ -1,0 +1,467 @@
+<div class="compras-container animated-fade-in">
+  
+  <!-- ── SECCIÓN DE ENCABEZADO ── -->
+  <div class="dashboard-header">
+    <div class="header-left">
+      <h1 class="header-title">Compras al Proveedor</h1>
+      <p class="header-subtitle">{{ stats.total }} órdenes de compra registradas</p>
+    </div>
+    <button class="btn btn-primary btn-icon" (click)="openCreate()">
+      <span class="btn-icon-plus">+</span> Nueva Compra
+    </button>
+  </div>
+
+  <!-- ── GRID DE TARJETAS ESTADÍSTICAS ── -->
+  <div class="stats-grid">
+    <!-- Card 1: Total Órdenes -->
+    <div class="stat-card card-purple">
+      <div class="card-body">
+        <div class="card-icon icon-purple">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Total Órdenes</span>
+          <h3 class="card-value">{{ stats.total }}</h3>
+        </div>
+      </div>
+    </div>
+    <!-- Card 2: Pendientes -->
+    <div class="stat-card card-amber">
+      <div class="card-body">
+        <div class="card-icon icon-amber">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Pendientes</span>
+          <h3 class="card-value">{{ stats.pendientes }}</h3>
+        </div>
+      </div>
+    </div>
+    <!-- Card 3: En Proceso -->
+    <div class="stat-card card-blue">
+      <div class="card-body">
+        <div class="card-icon icon-blue">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18.2" />
+          </svg>
+        </div>
+        <div class="card-info">
+          <span class="card-label">En Proceso</span>
+          <h3 class="card-value">{{ stats.enProceso }}</h3>
+        </div>
+      </div>
+    </div>
+    <!-- Card 4: Total Invertido -->
+    <div class="stat-card card-green">
+      <div class="card-body">
+        <div class="card-icon icon-green">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Total Invertido</span>
+          <h3 class="card-value">S/ {{ stats.totalInvertido | number:'1.0-0' }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FILTROS Y BÚSQUEDA ── -->
+  <div class="filters-row">
+    <!-- Input de Búsqueda -->
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        placeholder="Buscar proveedor, insumo, N° compra..." 
+        [value]="searchQuery"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </div>
+
+    <!-- Píldoras de Filtro de Estado -->
+    <div class="filter-pills">
+      @for (pill of ['Todos', 'Pendiente', 'En Proceso', 'Entregado', 'Cancelado']; track pill) {
+        <button 
+          class="pill-btn" 
+          [class.active]="statusFilter === pill"
+          (click)="onFilterChange(pill)">
+          {{ pill }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- ── TABLA PRINCIPAL DE COMPRAS ── -->
+  <div class="table-container">
+    @if (isLoading()) {
+      <div class="table-loading">
+        <span class="loading-spinner"></span>
+        Cargando órdenes de compra...
+      </div>
+    } @else if (filteredPurchases().length === 0) {
+      <div class="table-empty">
+        <span class="empty-icon">📭</span>
+        <p class="empty-title">No se encontraron resultados</p>
+        <p class="empty-desc">Prueba cambiando los términos de búsqueda o filtros.</p>
+      </div>
+    } @else {
+      <table class="compras-table">
+        <thead>
+          <tr>
+            <th>N° COMPRA</th>
+            <th>PROVEEDOR</th>
+            <th>INSUMO</th>
+            <th>CANTIDAD</th>
+            <th>TOTAL</th>
+            <th>F. COMPRA</th>
+            <th>F. ENTREGA</th>
+            <th>ESTADO</th>
+            <th class="text-center"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of filteredPurchases(); track p.idPurchase) {
+            <tr class="table-row">
+              <td class="col-compra">#COM-00{{ p.idPurchase || 'X' }}</td>
+              <td class="col-proveedor">{{ p.supplier.companyName }}</td>
+              <td class="col-insumo">
+                <div class="insumo-info">
+                  <span class="insumo-name">{{ getInsumoName(p) }}</span>
+                  @if (p.notes) {
+                    <span class="insumo-notes">{{ p.notes }}</span>
+                  }
+                </div>
+              </td>
+              <td class="col-cantidad">{{ getCantidadLabel(p) }}</td>
+              <td class="col-total font-semibold">S/ {{ p.totalAmount | number:'1.2-2' }}</td>
+              <td class="col-fecha">{{ formatDate(p.datePurchases) }}</td>
+              <td class="col-fecha">{{ formatDate(p.deliveryDate || p.datePurchases) }}</td>
+              <td class="col-estado">
+                <span class="badge" [ngClass]="getStatusBadgeClass(p.status)">
+                  <span class="badge-dot">●</span> {{ getStatusLabel(p.status) }}
+                </span>
+              </td>
+              <td class="col-acciones text-center">
+                <div class="actions-group">
+                  <button class="action-btn btn-view" title="Ver detalle" (click)="openView(p)">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                  </button>
+                  @if (p.status !== 'CANCELADO') {
+                    <button class="action-btn btn-edit" title="Editar" (click)="openEdit(p)">
+                      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                      </svg>
+                    </button>
+                    <button class="action-btn btn-delete" title="Eliminar compra" (click)="openDelete(p)">
+                      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      </svg>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <!-- ── MODAL: CREAR / EDITAR COMPRA ── -->
+  @if (modalMode === 'create' || modalMode === 'edit') {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-card animated-slide-up" (click)="$event.stopPropagation()">
+        
+        <!-- Cabecera del modal -->
+        <div class="modal-header">
+          <h2 class="modal-title">
+            {{ modalMode === 'create' ? 'Nueva Orden de Compra' : 'Editar Orden de Compra' }}
+          </h2>
+          <button class="modal-close-btn" (click)="closeModal()">✕</button>
+        </div>
+
+        <!-- Formulario de compra -->
+        <form (ngSubmit)="onSave()" #compraForm="ngForm" class="modal-form">
+          
+          <!-- Proveedor (Dropdown) -->
+          <div class="form-group">
+            <label for="form-supplier">Proveedor *</label>
+            <div class="select-wrapper">
+              <select 
+                id="form-supplier" 
+                name="formSupplierId" 
+                [(ngModel)]="formSupplierId" 
+                required
+                #supInput="ngModel"
+                [class.invalid]="supInput.invalid && supInput.touched"
+              >
+                <option [value]="null" disabled selected>Nombre del proveedor</option>
+                @for (sup of suppliers(); track sup.supplierId) {
+                  <option [value]="sup.supplierId">{{ sup.companyName }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- Insumo / Producto (Dropdown) -->
+          <div class="form-group">
+            <label for="form-product">Insumo / Producto *</label>
+            <div class="select-wrapper">
+              <select 
+                id="form-product" 
+                name="formProductId" 
+                [(ngModel)]="formProductId" 
+                (change)="onProductChange($any($event.target).value)"
+                required
+                #prodInput="ngModel"
+                [class.invalid]="prodInput.invalid && prodInput.touched"
+              >
+                <option [value]="null" disabled selected>Nombre del insumo</option>
+                @for (prod of products(); track prod.productId) {
+                  <option [value]="prod.productId">{{ prod.productName }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- Fila de Cantidad, Unidad, Precio Unitario -->
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="form-amount">Cantidad</label>
+              <input 
+                type="number" 
+                id="form-amount" 
+                name="formAmount" 
+                [(ngModel)]="formAmount" 
+                min="1" 
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="form-unit">Unidad</label>
+              <input 
+                type="text" 
+                id="form-unit" 
+                name="formUnit" 
+                [(ngModel)]="formUnit" 
+                readonly
+                class="input-readonly"
+              />
+            </div>
+            <div class="form-group">
+              <label for="form-price">Precio Unit. (S/)</label>
+              <input 
+                type="number" 
+                id="form-price" 
+                name="formUnitPrice" 
+                [(ngModel)]="formUnitPrice" 
+                min="0.1" 
+                step="0.01"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Fila de Fechas de Compra y Entrega -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="form-date-compra">Fecha Compra</label>
+              <input 
+                type="date" 
+                id="form-date-compra" 
+                name="formDatePurchases" 
+                [(ngModel)]="formDatePurchases" 
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="form-date-entrega">Fecha Entrega</label>
+              <input 
+                type="date" 
+                id="form-date-entrega" 
+                name="formDeliveryDate" 
+                [(ngModel)]="formDeliveryDate" 
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Estado -->
+          <div class="form-group">
+            <label for="form-status">Estado</label>
+            <div class="select-wrapper">
+              <select id="form-status" name="formStatus" [(ngModel)]="formStatus">
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="EN PROCESO">En Proceso</option>
+                <option value="COMPLETADO">Completado</option>
+                <option value="CANCELADO">Cancelado</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Notas -->
+          <div class="form-group">
+            <label for="form-notes">Notas</label>
+            <textarea 
+              id="form-notes" 
+              name="formNotes" 
+              [(ngModel)]="formNotes" 
+              rows="3" 
+              placeholder="Observaciones adicionales..."
+              minlength="30"
+              #notesInput="ngModel"
+              [class.invalid]="notesInput.invalid && notesInput.touched"
+            ></textarea>
+            @if (notesInput.invalid && notesInput.touched) {
+              <small style="color: #ef4444; font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+                Las notas deben tener al menos 30 caracteres.
+              </small>
+            }
+          </div>
+
+          <!-- Total de Compra Calculado al Vuelo -->
+          <div class="form-total-preview">
+            <span>Total Estimado:</span>
+            <span class="total-preview-value">S/ {{ (formAmount * formUnitPrice) | number:'1.2-2' }}</span>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="modal-footer-actions">
+            <button type="button" class="btn btn-secondary" (click)="closeModal()" [disabled]="isSaving()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="compraForm.invalid || isSaving()">
+              {{ isSaving() ? 'Procesando...' : (modalMode === 'create' ? 'Registrar Compra' : 'Actualizar Compra') }}
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  }
+
+  <!-- ── MODAL: VER DETALLE ── -->
+  @if (modalMode === 'view' && selectedPurchase) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-card view-modal animated-slide-up" (click)="$event.stopPropagation()">
+        
+        <div class="modal-header">
+          <h2 class="modal-title">Detalle de Compra #COM-00{{ selectedPurchase.idPurchase }}</h2>
+          <button class="modal-close-btn" (click)="closeModal()">✕</button>
+        </div>
+
+        <div class="view-modal-content">
+          <div class="view-grid">
+            <div class="view-item">
+              <span class="view-label">Proveedor:</span>
+              <span class="view-value font-semibold">{{ selectedPurchase.supplier.companyName }}</span>
+            </div>
+            <div class="view-item">
+              <span class="view-label">RUC Proveedor:</span>
+              <span class="view-value">{{ selectedPurchase.supplier.ruc || '—' }}</span>
+            </div>
+            <div class="view-item">
+              <span class="view-label">Insumo:</span>
+              <span class="view-value font-semibold text-purple">{{ getInsumoName(selectedPurchase) }}</span>
+            </div>
+            <div class="view-item">
+              <span class="view-label">Cantidad y Unidad:</span>
+              <span class="view-value">{{ getCantidadLabel(selectedPurchase) }}</span>
+            </div>
+            <div class="view-item">
+              <span class="view-label">Precio Unitario:</span>
+              <span class="view-value">S/ {{ selectedPurchase.details[0]?.unitPrice | number:'1.2-2' }}</span>
+            </div>
+            <div class="view-item">
+              <span class="view-label">Importe Total:</span>
+              <span class="view-value text-green font-bold">S/ {{ selectedPurchase.totalAmount | number:'1.2-2' }}</span>
+            </div>
+            <div class="view-item">
+              <span class="view-label">Fecha de Compra:</span>
+              <span class="view-value">{{ formatDate(selectedPurchase.datePurchases) }}</span>
+            </div>
+            <div class="view-item">
+              <span class="view-label">Fecha de Entrega:</span>
+              <span class="view-value">{{ formatDate(selectedPurchase.deliveryDate || selectedPurchase.datePurchases) }}</span>
+            </div>
+            <div class="view-item">
+              <span class="view-label">Estado de la Orden:</span>
+              <span class="badge" [ngClass]="getStatusBadgeClass(selectedPurchase.status)">
+                <span class="badge-dot">●</span> {{ getStatusLabel(selectedPurchase.status) }}
+              </span>
+            </div>
+            <div class="view-item">
+              <span class="view-label">Registrado por:</span>
+              <span class="view-value">{{ selectedPurchase.employee.name }} {{ selectedPurchase.employee.lastName }}</span>
+            </div>
+          </div>
+
+          @if (selectedPurchase.notes) {
+            <div class="view-notes-box">
+              <span class="view-label">Notas / Observaciones:</span>
+              <p class="view-notes-text">{{ selectedPurchase.notes }}</p>
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer-actions">
+          <button class="btn btn-secondary" (click)="closeModal()">Cerrar</button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+  <!-- ── MODAL: CONFIRMAR CANCELAR COMPRA (ELIMINAR) ── -->
+  @if (modalMode === 'delete' && selectedPurchase) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-card delete-modal animated-slide-up" (click)="$event.stopPropagation()">
+        
+        <div class="modal-header header-danger">
+          <h2 class="modal-title">Eliminar Orden de Compra</h2>
+          <button class="modal-close-btn" (click)="closeModal()">✕</button>
+        </div>
+
+        <div class="modal-body-confirm">
+          <span class="confirm-danger-icon">⚠️</span>
+          <h3 class="confirm-title">¿Estás seguro de eliminar esta compra?</h3>
+          <p class="confirm-desc">
+            Se eliminará la orden de compra <strong>#COM-00{{ selectedPurchase.idPurchase }}</strong> de <strong>{{ selectedPurchase.supplier?.companyName }}</strong>.
+          </p>
+          @if (selectedPurchase.status === 'COMPLETADO') {
+            <div class="alert alert-warning">
+              <strong>Nota Importante:</strong> El stock de <strong>{{ getInsumoName(selectedPurchase) }}</strong> será revertido (se restará <strong>{{ getCantidadLabel(selectedPurchase) }}</strong> del stock actual).
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer-actions">
+          <button class="btn btn-secondary" (click)="closeModal()">Mantener Orden</button>
+          <button class="btn btn-danger" (click)="onCancelPurchase()">Sí, Eliminar Compra</button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>
+
+<!-- TOASTS FLOATING CONTAINER -->
+<div class="toast-container">
+  @for (toast of toasts(); track toast.id) {
+    <div class="toast-alert" [ngClass]="toast.type">
+      <span class="toast-icon">
+        {{ toast.type === 'success' ? '✅' : '❌' }}
+      </span>
+      <span class="toast-msg">{{ toast.msg }}</span>
+    </div>
+  }
+</div>
+

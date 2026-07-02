@@ -1,0 +1,314 @@
+<div class="main-container">
+
+  <!-- ══ HEADER ══ -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Ventas al Cliente</h1>
+      <p class="page-subtitle">
+        {{ sales.length }} ventas registradas
+        <span class="live-dot"></span>
+      </p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      Nueva Venta
+    </button>
+  </div>
+
+  <!-- ══ KPI CARDS ══ -->
+  <div class="kpi-row">
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-icon-wrap icon-purple">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div class="kpi-label">Total Ventas</div>
+      <div class="kpi-value">{{ sales.length }}</div>
+    </div>
+
+    <div class="kpi-card kpi-amber">
+      <div class="kpi-icon-wrap icon-amber">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" stroke-width="1.8"/>
+          <path d="M12 6v6l4 2" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="kpi-label">Pendientes</div>
+      <div class="kpi-value kpi-amber-val">{{ totalPendientes }}</div>
+    </div>
+
+    <div class="kpi-card kpi-green">
+      <div class="kpi-icon-wrap icon-green">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div class="kpi-label">Completadas</div>
+      <div class="kpi-value kpi-green-val">{{ totalCompletadas }}</div>
+    </div>
+
+    <div class="kpi-card kpi-indigo">
+      <div class="kpi-icon-wrap icon-indigo">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <line x1="12" y1="1" x2="12" y2="23" stroke-width="1.8"/>
+          <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="kpi-label">Ingresos Totales</div>
+      <div class="kpi-value kpi-indigo-val">{{ formatCurrency(totalIngresos) }}</div>
+    </div>
+  </div>
+
+  <!-- ══ TOOLBAR ══ -->
+  <div class="toolbar">
+    <div class="search-box">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" stroke-width="1.8"/>
+        <path d="M21 21l-4.35-4.35" stroke-width="1.8"/>
+      </svg>
+      <input class="search-input" type="text"
+             placeholder="Buscar cliente, vendedor, N° venta..."
+             [(ngModel)]="searchQuery"
+             (ngModelChange)="applyFilters()"/>
+    </div>
+    <div class="filter-tabs">
+      @for (f of statusFilters; track f.key) {
+        <button class="filter-tab" [class.active]="activeFilter === f.key" (click)="setFilter(f.key)">
+          {{ f.label }}
+          <span class="tab-count">{{ countByStatus(f.key) }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- ══ TABLE ══ -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th class="th-check">
+            <input type="checkbox" class="check-input"
+                   [checked]="allSelected"
+                   (change)="toggleAll($any($event.target).checked)"/>
+          </th>
+          <th>N° VENTA</th>
+          <th>CLIENTE</th>
+          <th>COMPROBANTE</th>
+          <th>PAGO</th>
+          <th>VENDEDOR</th>
+          <th>F. VENTA</th>
+          <th>TOTAL</th>
+          <th>ESTADO</th>
+          <th>ACCIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (isLoading) {
+          <tr><td colspan="10">
+            <div class="state-box">
+              <div class="spinner"></div>
+              <p>Cargando ventas...</p>
+            </div>
+          </td></tr>
+        } @else if (filtered.length === 0) {
+          <tr><td colspan="10">
+            <div class="state-box">
+              <div class="empty-icon">💰</div>
+              <h3>No se encontraron ventas</h3>
+              <p>Intenta con otros filtros o registra una nueva venta.</p>
+            </div>
+          </td></tr>
+        } @else {
+          @for (s of paginated; track s.saleId) {
+            <tr [class.row-selected]="selectedIds.has(s.saleId)">
+
+              <td class="td-check">
+                <input type="checkbox" class="check-input"
+                       [checked]="selectedIds.has(s.saleId)"
+                       (change)="toggleSelect(s.saleId)"/>
+              </td>
+
+              <!-- N° Venta -->
+              <td>
+                <div class="sale-id-cell">
+                  <span class="sale-dot" [ngClass]="dotClass(s.status)"></span>
+                  <span class="sale-id">{{ formatId(s.saleId) }}</span>
+                </div>
+              </td>
+
+              <!-- Cliente — usa customerName del DTO -->
+              <td>
+                <div class="client-cell">
+                  <div class="client-avatar">{{ getInitial(s.customerName) }}</div>
+                  <span class="client-name">{{ s.customerName }}</span>
+                </div>
+              </td>
+
+              <!-- Comprobante -->
+              <td>
+                <span class="receipt-badge" style="display: inline-flex; align-items: center; gap: 4px;">
+                  @if (s.receiptType?.toLowerCase() === 'factura') {
+                    <svg width="14" height="14" fill="none" stroke="#4f46e5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                  } @else {
+                    <svg width="14" height="14" fill="none" stroke="#f59e0b" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+                    </svg>
+                  }
+                  {{ s.receiptType | titlecase }}
+                </span>
+              </td>
+
+              <!-- Pago -->
+              <td>
+                <span class="payment-badge" style="display: inline-flex; align-items: center; gap: 4px;">
+                  @switch (s.paymentMethod?.toLowerCase()) {
+                    @case ('tarjeta') {
+                      <svg width="14" height="14" fill="none" stroke="#d97706" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                      </svg>
+                    }
+                    @case ('transferencia') {
+                      <svg width="14" height="14" fill="none" stroke="#14b8a6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/>
+                      </svg>
+                    }
+                    @case ('yape') {
+                      <svg width="14" height="14" fill="none" stroke="#7c3aed" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                      </svg>
+                    }
+                    @case ('plin') {
+                      <svg width="14" height="14" fill="none" stroke="#0ea5e9" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                      </svg>
+                    }
+                    @default {
+                      <svg width="14" height="14" fill="none" stroke="#10b981" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                      </svg>
+                    }
+                  }
+                  {{ s.paymentMethod | titlecase }}
+                </span>
+              </td>
+
+              <!-- Vendedor — usa employeeName del DTO -->
+              <td class="td-muted">{{ s.employeeName }}</td>
+
+              <!-- Fecha -->
+              <td class="td-date">{{ formatDate(s.saleDate) }}</td>
+
+              <!-- Total -->
+              <td class="td-total">{{ formatCurrency(s.totalCost) }}</td>
+
+              <!-- Estado -->
+              <td>
+                <span class="status-badge" [ngClass]="statusClass(s.status)">
+                  <span class="status-dot"></span>
+                  {{ statusLabel(s.status) }}
+                </span>
+              </td>
+
+              <!-- Acciones -->
+              <td>
+                <div class="action-btns">
+                  <button class="icon-btn" title="Ver detalle" (click)="openView(s)">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-width="1.8"/>
+                      <circle cx="12" cy="12" r="3" stroke-width="1.8"/>
+                    </svg>
+                  </button>
+                  <button class="icon-btn edit" title="Editar" (click)="openEdit(s)">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke-width="1.8"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-width="1.8"/>
+                    </svg>
+                  </button>
+                  <button class="icon-btn delete" title="Eliminar" (click)="openDelete(s)">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <polyline points="3 6 5 6 21 6" stroke-width="1.8"/>
+                      <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" stroke-width="1.8"/>
+                      <path d="M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" stroke-width="1.8"/>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+
+    <!-- Paginación -->
+    <div class="table-footer">
+      <span class="page-info">{{ pageInfo }}</span>
+      <div class="pagination">
+        <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+          <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M15 18l-6-6 6-6" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        @for (p of pageNumbers; track p) {
+          <button class="page-btn" [class.active]="p === currentPage" (click)="goToPage(p)">{{ p }}</button>
+        }
+        <button class="page-btn" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+          <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL FORM ══ -->
+  @if (modalMode === 'create' || modalMode === 'edit' || modalMode === 'view') {
+    <app-sale-form
+      [mode]="modalMode"
+      [sale]="selectedSale"
+      (save)="onSave($event)"
+      (cancel)="closeModal()"/>
+  }
+
+  <!-- ══ MODAL ELIMINAR ══ -->
+  @if (modalMode === 'delete' && selectedSale) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="confirm-modal" (click)="$event.stopPropagation()">
+        <div class="confirm-icon">
+          <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6" stroke-width="1.8"/>
+            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" stroke-width="1.8"/>
+            <path d="M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <h3 class="confirm-title">Eliminar venta</h3>
+        <p class="confirm-text">
+          ¿Estás seguro de eliminar la venta
+          <strong>{{ formatId(selectedSale.saleId) }}</strong>
+          de <strong>{{ selectedSale.customerName }}</strong>?
+          Esta acción no se puede deshacer.
+        </p>
+        <div class="confirm-footer">
+          <button class="btn btn-ghost" (click)="closeModal()">Cancelar</button>
+          <button class="btn btn-danger" (click)="onDelete()">Sí, eliminar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ══ TOASTS ══ -->
+  <div class="toast-container">
+    @for (t of toasts; track t.id) {
+      <div class="toast" [ngClass]="t.type">
+        <span class="toast-icon">{{ t.type === 'success' ? '✓' : '✕' }}</span>
+        {{ t.msg }}
+      </div>
+    }
+  </div>
+
+</div>

@@ -1,0 +1,231 @@
+<div class="modal-overlay" (click)="onCancel()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">{{ title }}</div>
+        <div class="modal-subtitle">{{ subtitle }}</div>
+      </div>
+      <button class="modal-close" (click)="onCancel()">✕</button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+
+      <!-- Sección: Información Personal -->
+      <div class="form-section-title">Información Personal</div>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="f-name">Nombre *</label>
+          <input
+            id="f-name"
+            class="form-input"
+            [class.input-error]="errors['name']"
+            type="text"
+            placeholder="Ej: Luis"
+            [(ngModel)]="form.name"
+            name="name"
+          >
+          @if (errors['name']) {
+            <span class="field-error">{{ errors['name'] }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="f-lastName">Apellido *</label>
+          <input
+            id="f-lastName"
+            class="form-input"
+            [class.input-error]="errors['lastName']"
+            type="text"
+            placeholder="Ej: Paredes"
+            [(ngModel)]="form.lastName"
+            name="lastName"
+          >
+          @if (errors['lastName']) {
+            <span class="field-error">{{ errors['lastName'] }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="f-doc-type">Tipo Documento</label>
+          <select id="f-doc-type" class="form-select" [(ngModel)]="form.documentType" name="documentType">
+            <option value="DNI">DNI</option>
+            <option value="RUC">RUC</option>
+            <option value="Pasaporte">Pasaporte</option>
+            <option value="CE">C.E.</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="f-doc-num">Número Documento *</label>
+          <input
+            id="f-doc-num"
+            class="form-input"
+            [class.input-error]="errors['documentNumber']"
+            type="text"
+            placeholder="Ej: 78945612"
+            [(ngModel)]="form.documentNumber"
+            name="documentNumber"
+          >
+          @if (errors['documentNumber']) {
+            <span class="field-error">{{ errors['documentNumber'] }}</span>
+          }
+        </div>
+
+        <div class="form-group form-full">
+          <label for="f-ubigeo">Ubicación (Ubigeo) *</label>
+          <select 
+            id="f-ubigeo" 
+            class="form-select" 
+            [class.input-error]="errors['ubigeo']"
+            [(ngModel)]="form.ubigeoCode" 
+            name="ubigeoCode"
+          >
+            <option [value]="0" disabled>Seleccione una ubicación</option>
+            @for (u of ubigeos; track u.ubigeoCode) {
+              <option [value]="u.ubigeoCode">{{ u.department }} - {{ u.province }} - {{ u.district }}</option>
+            }
+          </select>
+          @if (errors['ubigeo']) {
+            <span class="field-error">{{ errors['ubigeo'] }}</span>
+          }
+        </div>
+
+        <div class="form-group form-full">
+          <label for="f-address">Dirección *</label>
+          <input
+            id="f-address"
+            class="form-input"
+            [class.input-error]="errors['address']"
+            type="text"
+            placeholder="Ej: Av. Principal 111"
+            [(ngModel)]="form.address"
+            name="address"
+          >
+          @if (errors['address']) {
+            <span class="field-error">{{ errors['address'] }}</span>
+          }
+        </div>
+
+      </div>
+
+      <div class="form-divider"></div>
+
+      <!-- Sección: Información Laboral -->
+      <div class="form-section-title">Información Laboral</div>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="f-role">Rol del Sistema *</label>
+          <select 
+            id="f-role" 
+            class="form-select" 
+            [class.input-error]="errors['role']"
+            [(ngModel)]="form.roleId" 
+            name="roleId"
+          >
+            <option [value]="0" disabled>Seleccione un rol</option>
+            @for (r of roles; track r.roleId) {
+              <option [value]="r.roleId">{{ r.roleName }}</option>
+            }
+          </select>
+          @if (errors['role']) {
+            <span class="field-error">{{ errors['role'] }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="f-entryDate">Fecha de Ingreso *</label>
+          <input
+            id="f-entryDate"
+            class="form-input"
+            [class.input-error]="errors['entryDate']"
+            type="date"
+            [(ngModel)]="form.entryDate"
+            name="entryDate"
+          >
+          @if (errors['entryDate']) {
+            <span class="field-error">{{ errors['entryDate'] }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="f-password">Contraseña {{ isEdit ? '(Opcional)' : '*' }}</label>
+          <input
+            id="f-password"
+            class="form-input"
+            [class.input-error]="errors['password']"
+            type="password"
+            placeholder="••••••••"
+            [(ngModel)]="form.password"
+            name="password"
+          >
+          @if (errors['password']) {
+            <span class="field-error">{{ errors['password'] }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="f-status">Estado</label>
+          <select id="f-status" class="form-select" [(ngModel)]="form.status" name="status">
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="form-divider"></div>
+
+      <!-- Sección: Datos de Contacto -->
+      <div class="form-section-title">Datos de Contacto</div>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="f-email">Correo Electrónico *</label>
+          <input
+            id="f-email"
+            class="form-input"
+            [class.input-error]="errors['email']"
+            type="email"
+            placeholder="ejemplo@empresa.com"
+            [(ngModel)]="form.email"
+            name="email"
+          >
+          @if (errors['email']) {
+            <span class="field-error">{{ errors['email'] }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="f-phone">Teléfono Móvil (9 dígitos) *</label>
+          <input
+            id="f-phone"
+            class="form-input"
+            [class.input-error]="errors['phone']"
+            type="text"
+            placeholder="987111222"
+            maxlength="9"
+            [(ngModel)]="form.phone"
+            name="phone"
+          >
+          @if (errors['phone']) {
+            <span class="field-error">{{ errors['phone'] }}</span>
+          }
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button class="btn btn-ghost" type="button" (click)="onCancel()">Cancelar</button>
+      <button class="btn btn-purple" type="button" (click)="onSave()">{{ saveLabel }}</button>
+    </div>
+
+  </div>
+</div>

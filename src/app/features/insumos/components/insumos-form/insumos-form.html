@@ -1,0 +1,156 @@
+<div class="modal-overlay" (click)="onCancel()">
+  <div class="modal-container" (click)="$event.stopPropagation()" [class.view-mode]="isView">
+    
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="header-titles">
+        <h2>{{ title }}</h2>
+        <p class="subtitle">{{ subtitle }}</p>
+      </div>
+      <button type="button" class="close-btn" (click)="onCancel()" title="Cerrar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <form (ngSubmit)="onSave()" class="modal-body">
+      <div class="form-grid">
+        
+        <!-- Código (Visual / Readonly) -->
+        <div class="form-group">
+          <label>Código *</label>
+          <input type="text" [value]="calculatedCode" disabled class="form-control readonly-field" />
+        </div>
+
+        <!-- Categoría -->
+        <div class="form-group">
+          <label>Categoría</label>
+          <select [(ngModel)]="form.categoryId" name="categoryId" class="form-control" [disabled]="isView">
+            @for (cat of categories; track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Nombre del Insumo -->
+        <div class="form-group col-span-2">
+          <label>Nombre del Insumo *</label>
+          <input type="text" [(ngModel)]="form.productName" name="productName" class="form-control" 
+                 placeholder="Nombre del insumo..." [disabled]="isView" [class.error-field]="errors['productName']" />
+          @if (errors['productName']) {
+            <span class="error-msg">{{ errors['productName'] }}</span>
+          }
+        </div>
+
+        <!-- Descripción -->
+        <div class="form-group col-span-2">
+          <label>Descripción</label>
+          <textarea [(ngModel)]="form.description" name="description" class="form-control text-area" 
+                    placeholder="Descripción del insumo..." [disabled]="isView" [class.error-field]="errors['description']"></textarea>
+          @if (errors['description']) {
+            <span class="error-msg">{{ errors['description'] }}</span>
+          }
+        </div>
+
+        <!-- Stock Actual -->
+        <div class="form-group">
+          <label>Stock Actual</label>
+          <input type="number" [(ngModel)]="form.availableStock" name="availableStock" class="form-control" 
+                 [disabled]="isView" [class.error-field]="errors['availableStock']" />
+          @if (errors['availableStock']) {
+            <span class="error-msg">{{ errors['availableStock'] }}</span>
+          }
+        </div>
+
+        <!-- Stock Mínimo (Calculado/Visual) -->
+        <div class="form-group">
+          <label>Stock Mínimo</label>
+          <input type="number" [value]="dynamicMinStock" disabled class="form-control readonly-field" />
+        </div>
+
+        <!-- Unidad -->
+        <div class="form-group">
+          <label>Unidad</label>
+          <select [(ngModel)]="form.unitMeasurement" name="unitMeasurement" class="form-control" [disabled]="isView">
+            <option value="kg">kg</option>
+            <option value="sacos">sacos</option>
+            <option value="litros">litros</option>
+            <option value="unid.">unid.</option>
+          </select>
+        </div>
+
+        <!-- Precio Unitario -->
+        <div class="form-group">
+          <label>Precio Unit. (S/)</label>
+          <input type="number" step="0.01" [(ngModel)]="form.price" name="price" class="form-control" 
+                 [disabled]="isView" [class.error-field]="errors['price']" />
+          @if (errors['price']) {
+            <span class="error-msg">{{ errors['price'] }}</span>
+          }
+        </div>
+
+        <!-- Proveedor (Asignado Automáticamente) -->
+        <div class="form-group">
+          <label>Proveedor</label>
+          <input type="text" [value]="dynamicSupplier" disabled class="form-control readonly-field" />
+        </div>
+
+        <!-- Fecha de Vencimiento -->
+        <div class="form-group">
+          <label>Fecha de Vencimiento *</label>
+          <input type="date" [(ngModel)]="form.expiryDate" name="expiryDate" class="form-control" 
+                 [disabled]="isView" [class.error-field]="errors['expiryDate']" />
+          @if (errors['expiryDate']) {
+            <span class="error-msg">{{ errors['expiryDate'] }}</span>
+          }
+        </div>
+
+        <!-- Imagen del Insumo -->
+        <div class="form-group col-span-2 image-upload-container">
+          <label>Imagen del Insumo *</label>
+          <div class="image-uploader" [class.disabled]="isView">
+            @if (imagePreview) {
+              <div class="preview-box">
+                <img [src]="imagePreview" alt="Vista previa del insumo" />
+                @if (!isView) {
+                  <button type="button" class="change-img-btn" (click)="fileInput.click()">Cambiar Imagen</button>
+                }
+              </div>
+            } @else {
+              <div class="upload-placeholder" (click)="!isView && fileInput.click()">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>Subir Imagen</span>
+                <p class="upload-tip">Tamaño máximo recomendado: 2MB (JPG, PNG)</p>
+              </div>
+            }
+            <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" style="display: none;" [disabled]="isView" />
+          </div>
+          @if (errors['image']) {
+            <span class="error-msg">{{ errors['image'] }}</span>
+          }
+        </div>
+
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">
+          {{ isView ? 'Cerrar' : 'Cancelar' }}
+        </button>
+        @if (!isView) {
+          <button type="submit" class="btn btn-primary">
+            {{ saveLabel }}
+          </button>
+        }
+      </div>
+    </form>
+
+  </div>
+</div>

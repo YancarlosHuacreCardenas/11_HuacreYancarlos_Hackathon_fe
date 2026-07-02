@@ -1,0 +1,263 @@
+<div class="rep-container">
+
+  <!-- ══════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════ -->
+  <div class="rep-header">
+    <div>
+      <h1 class="rep-title">Reportes</h1>
+      <p class="rep-subtitle">Análisis de ventas, alertas de stock y agenda de pedidos</p>
+    </div>
+    <div class="rep-actions">
+      <div class="year-badge">
+        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2" stroke-width="1.8"/>
+          <path d="M16 2v4M8 2v4M3 10h18" stroke-width="1.8"/>
+        </svg>
+        Año {{ currentYear }}
+      </div>
+      <button class="export-btn">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" stroke-width="2"/>
+          <polyline points="7 10 12 15 17 10" stroke-width="2"/>
+          <line x1="12" y1="15" x2="12" y2="3" stroke-width="2"/>
+        </svg>
+        Exportar
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state" style="margin-top: 40px; padding: 100px 20px; background: white; border-radius: var(--radius-xl); border: 1px dashed var(--gray-200);">
+      <div class="spinner" style="margin: 0 auto 15px;"></div>
+      <p style="color: var(--gray-500); font-weight: 500; font-size: 14px;">Cargando reportes y análisis...</p>
+    </div>
+  } @else {
+
+    <!-- ══════════════════════════════════════════
+         KPI CARDS
+    ══════════════════════════════════════════ -->
+    <div class="kpi-row">
+
+      <!-- Ventas Totales -->
+      <div class="kpi-card kpi-purple">
+        <div class="kpi-top">
+          <div class="kpi-icon icon-purple">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke-width="1.8"/>
+              <path d="M12 6v6l4 2" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="kpi-badge badge-up">+18%</span>
+        </div>
+        <div class="kpi-value">{{ totalVentas }}</div>
+        <div class="kpi-label">Ventas Totales {{ currentYear }}</div>
+      </div>
+
+      <!-- Pedidos Pendientes -->
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-top">
+          <div class="kpi-icon icon-amber">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" stroke-width="1.8"/>
+              <rect x="9" y="3" width="6" height="4" rx="1" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <span class="kpi-badge badge-warn">3 urgentes</span>
+        </div>
+        <div class="kpi-value">{{ pedidosPend }}</div>
+        <div class="kpi-label">Pedidos Pendientes</div>
+      </div>
+
+      <!-- Alertas Stock -->
+      <div class="kpi-card kpi-red">
+        <div class="kpi-top">
+          <div class="kpi-icon icon-red">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-width="1.8"/>
+              <line x1="12" y1="9" x2="12" y2="13" stroke-width="2"/>
+              <line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2"/>
+            </svg>
+          </div>
+          <span class="kpi-badge badge-danger">5 críticos</span>
+        </div>
+        <div class="kpi-value">{{ alertasStock }}</div>
+        <div class="kpi-label">Alertas Stock Bajo</div>
+      </div>
+
+      <!-- Mejor Mes -->
+      <div class="kpi-card kpi-green">
+        <div class="kpi-top">
+          <div class="kpi-icon icon-green">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <span class="kpi-badge badge-info">{{ mejorMesVenta }}</span>
+        </div>
+        <div class="kpi-value kpi-value-lg">{{ mejorMes }}</div>
+        <div class="kpi-label">Mejor Mes</div>
+      </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         CHART MENSUAL
+    ══════════════════════════════════════════ -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">Ventas Mensuales — {{ currentYear }}</h2>
+          <p class="chart-subtitle">Desglose por categoría de planta frutal</p>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot dot-arandano"></span>Arándano</span>
+          <span class="legend-item"><span class="legend-dot dot-citrico"></span>Cítrico</span>
+          <span class="legend-item"><span class="legend-dot dot-frutal"></span>Frutal</span>
+        </div>
+      </div>
+
+      <div class="chart-body">
+        <!-- Y axis -->
+        <div class="y-axis">
+          <span>S/60k</span>
+          <span>S/45k</span>
+          <span>S/30k</span>
+          <span>S/15k</span>
+          <span>S/0k</span>
+        </div>
+
+        <div class="chart-area">
+          <div class="grid-lines">
+            <div class="grid-line"></div>
+            <div class="grid-line"></div>
+            <div class="grid-line"></div>
+            <div class="grid-line"></div>
+            <div class="grid-line"></div>
+          </div>
+
+          <div class="bars-group">
+            @for (m of monthData; track m.label) {
+              <div class="bar-month">
+                <div class="bar-set">
+                  <div class="bar bar-arandano"
+                       [style.height.%]="getBarHeight(m.arandano)"
+                       [title]="'Arándano: S/' + m.arandano"></div>
+                  <div class="bar bar-citrico"
+                       [style.height.%]="getBarHeight(m.citrico)"
+                       [title]="'Cítrico: S/' + m.citrico"></div>
+                  <div class="bar bar-frutal"
+                       [style.height.%]="getBarHeight(m.frutal)"
+                       [title]="'Frutal: S/' + m.frutal"></div>
+                </div>
+                <span class="bar-label">{{ m.label }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         BOTTOM ROW: STOCK + PEDIDOS
+    ══════════════════════════════════════════ -->
+    <div class="bottom-row">
+
+      <!-- Stock Alerts -->
+      <div class="stock-card">
+        <div class="stock-header">
+          <div class="stock-title-row">
+            <div class="stock-icon-wrap">
+              <svg width="15" height="15" fill="none" stroke="#f59e0b" viewBox="0 0 24 24">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-width="2"/>
+                <line x1="12" y1="9" x2="12" y2="13" stroke-width="2"/>
+                <line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="stock-title">Alertas de Stock Bajo</h3>
+              <p class="stock-sub">{{ stockAlerts.length }} productos críticos</p>
+            </div>
+            <span class="stock-count-badge">{{ stockAlerts.length }} alertas</span>
+          </div>
+        </div>
+
+        <div class="stock-list">
+          @for (s of stockAlerts; track s.name) {
+            <div class="stock-item">
+              <div class="stock-item-top">
+                <span class="stock-name">{{ s.name }}</span>
+                <span class="stock-qty" [ngClass]="s.valueClass">{{ s.current }} {{ s.unit }}</span>
+              </div>
+              <div class="stock-cat-row">
+                <span class="stock-cat">{{ s.category }}</span>
+                <span class="stock-min">mín. {{ s.min }}</span>
+              </div>
+              <div class="stock-bar-track">
+                <div class="stock-bar" [ngClass]="s.colorClass" [style.width.%]="s.percent"></div>
+              </div>
+              <div class="stock-pct">{{ s.percent }}% del mínimo requerido</div>
+            </div>
+          } @empty {
+            <div style="text-align: center; padding: 20px; color: var(--gray-400); font-size: 13px;">
+              No hay alertas de stock bajo.
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Pending Orders -->
+      <div class="orders-card">
+        <div class="orders-header">
+          <div class="orders-title-row">
+            <div class="orders-icon-wrap">
+              <svg width="15" height="15" fill="none" stroke="#7c3aed" viewBox="0 0 24 24">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" stroke-width="1.8"/>
+                <rect x="9" y="3" width="6" height="4" rx="1" stroke-width="1.8"/>
+                <path d="M9 12h6M9 16h4" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="orders-title">Agenda de Pedidos Pendientes</h3>
+              <p class="orders-sub">Ordenado por fecha de entrega</p>
+            </div>
+            <span class="orders-count-badge">{{ pendingOrders.length }} pedidos</span>
+          </div>
+        </div>
+
+        <div class="orders-list">
+          @for (o of pendingOrders; track o.id) {
+            <div class="order-item">
+              <div class="order-top">
+                <div class="order-id-row">
+                  <span class="order-dot" [ngClass]="o.dotClass"></span>
+                  <span class="order-id">{{ o.id }}</span>
+                </div>
+                <span class="status-badge" [ngClass]="o.statusClass">{{ o.status }}</span>
+              </div>
+              <div class="order-client">{{ o.client }}</div>
+              <div class="order-product">{{ o.product }}</div>
+              <div class="order-footer">
+                <div class="order-delivery">
+                  <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2" stroke-width="1.8"/>
+                    <path d="M16 2v4M8 2v4M3 10h18" stroke-width="1.8"/>
+                  </svg>
+                  <span [ngClass]="o.deliveryClass">Entrega: {{ o.deliveryDate }}</span>
+                </div>
+                <span class="order-total">{{ o.total }}</span>
+              </div>
+            </div>
+          } @empty {
+            <div style="text-align: center; padding: 20px; color: var(--gray-400); font-size: 13px;">
+              No hay pedidos pendientes.
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+
+  }
+
+</div>

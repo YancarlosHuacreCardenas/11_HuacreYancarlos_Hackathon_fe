@@ -1,0 +1,341 @@
+<div class="cfg-container">
+
+  <!-- ══════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════ -->
+  <div class="cfg-header">
+    <div>
+      <h1 class="cfg-title">Configuración</h1>
+      <p class="cfg-subtitle">Ajustes generales del sistema berryControl</p>
+    </div>
+    <button class="save-btn" (click)="guardarCambios()" [class.saved]="saved">
+      @if (saved) {
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Guardado
+      } @else {
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" stroke-width="2"/>
+          <polyline points="17 21 17 13 7 13 7 21" stroke-width="2"/>
+          <polyline points="7 3 7 8 15 8" stroke-width="2"/>
+        </svg>
+        Guardar cambios
+      }
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SECCIÓN 1 — DATOS DE LA EMPRESA
+  ══════════════════════════════════════════ -->
+  <div class="cfg-section">
+    <div class="section-head">
+      <div class="section-icon icon-purple">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2M5 21H3" stroke-width="1.8"/>
+          <path d="M9 7h1m-1 4h1m4-4h1m-1 4h1M9 15h6" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="section-title">Datos de la Empresa</h2>
+        <p class="section-sub">Información general del vivero</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Nombre de la empresa</label>
+        <input class="form-input" type="text" [(ngModel)]="empresa.nombre" placeholder="Nombre del vivero"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">RUC</label>
+        <input class="form-input" type="text" [(ngModel)]="empresa.ruc" placeholder="20XXXXXXXXX"/>
+        <span class="form-hint">Registro Único de Contribuyentes</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correo de contacto</label>
+        <input class="form-input" type="email" [(ngModel)]="empresa.email" placeholder="correo@empresa.pe"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Teléfono</label>
+        <input class="form-input" type="text" [(ngModel)]="empresa.telefono" placeholder="+51 999 000 000"/>
+      </div>
+      <div class="form-group form-full">
+        <label class="form-label">Dirección</label>
+        <input class="form-input" type="text" [(ngModel)]="empresa.direccion" placeholder="Av. Ejemplo 123, Lima, Perú"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SECCIÓN 2 — INVENTARIO Y STOCK
+  ══════════════════════════════════════════ -->
+  <div class="cfg-section">
+    <div class="section-head">
+      <div class="section-icon icon-teal">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" stroke-width="1.8"/>
+          <path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="section-title">Inventario y Stock</h2>
+        <p class="section-sub">Límites y alertas del inventario</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Límite de stock crítico (%)</label>
+        <input class="form-input" type="number" [(ngModel)]="inventario.limiteStockCritico" min="1" max="100"/>
+        <span class="form-hint">Porcentaje mínimo antes de alerta crítica</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Límite de stock bajo (%)</label>
+        <input class="form-input" type="number" [(ngModel)]="inventario.limiteStockBajo" min="1" max="100"/>
+        <span class="form-hint">Porcentaje mínimo incluido dentro de zona</span>
+      </div>
+    </div>
+
+    <div class="toggle-list">
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <span class="toggle-label">Alertas automáticas de stock</span>
+          <span class="toggle-desc">Notificar cuando el stock baje del límite configurado</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="inventario.alertasAutomaticas"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </label>
+      </div>
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <span class="toggle-label">Bloquear ventas sin stock</span>
+          <span class="toggle-desc">Impedir registrar ventas de productos agotados</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="inventario.bloquearVentasSinStock"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SECCIÓN 3 — PEDIDOS Y VENTAS
+  ══════════════════════════════════════════ -->
+  <div class="cfg-section">
+    <div class="section-head">
+      <div class="section-icon icon-indigo">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" stroke-width="1.8"/>
+          <rect x="9" y="3" width="6" height="4" rx="1" stroke-width="1.8"/>
+          <path d="M9 12h6M9 16h4" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="section-title">Pedidos y Ventas</h2>
+        <p class="section-sub">Configuración del flujo de pedidos</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Prefijo de pedido</label>
+        <input class="form-input" type="text" [(ngModel)]="pedidos.prefijo" placeholder="PED"/>
+        <span class="form-hint">Ej: PED-0001</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Días de vencimiento de pedido</label>
+        <input class="form-input" type="number" [(ngModel)]="pedidos.diasVencimiento" min="1"/>
+      </div>
+    </div>
+
+    <div class="toggle-list">
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <span class="toggle-label">Confirmación automática de pedidos</span>
+          <span class="toggle-desc">Aprobar pedidos automáticamente sin revisión manual</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="pedidos.confirmacionAuto"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </label>
+      </div>
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <span class="toggle-label">Enviar resumen diario de pedidos</span>
+          <span class="toggle-desc">Enviar un reporte del día a los administradores</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="pedidos.resumenDiario"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SECCIÓN 4 — USUARIOS Y ACCESOS
+  ══════════════════════════════════════════ -->
+  <div class="cfg-section">
+    <div class="section-head">
+      <div class="section-icon icon-violet">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-width="1.8"/>
+          <circle cx="9" cy="7" r="4" stroke-width="1.8"/>
+          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="section-title">Usuarios y Accesos</h2>
+        <p class="section-sub">Permisos y roles del sistema</p>
+      </div>
+    </div>
+
+    <div class="toggle-list toggle-list-inset">
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <span class="toggle-label">Registro de actividad de usuarios</span>
+          <span class="toggle-desc">Guardar log de acciones por usuario</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="usuarios.registroActividad"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </label>
+      </div>
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <span class="toggle-label">Sesión con expiración automática</span>
+          <span class="toggle-desc">Cerrar sesión tras 30 min sin actividad</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="usuarios.sesionExpiracion"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </label>
+      </div>
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <span class="toggle-label">Permitir múltiples sesiones</span>
+          <span class="toggle-desc">Un usuario puede iniciar sesión en varios dispositivos</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="usuarios.multiplesSesiones"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SECCIÓN 5 — APARIENCIA
+  ══════════════════════════════════════════ -->
+  <div class="cfg-section">
+    <div class="section-head">
+      <div class="section-icon icon-pink">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M12 20h9" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="section-title">Apariencia</h2>
+        <p class="section-sub">Personalización visual del sistema</p>
+      </div>
+    </div>
+
+    <div class="toggle-list">
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <span class="toggle-label">Modo compacto en tablas</span>
+          <span class="toggle-desc">Reducir el espaciado de filas en tablas</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="apariencia.modoCompacto"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </label>
+      </div>
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <span class="toggle-label">Animaciones de interfaz</span>
+          <span class="toggle-desc">Habilitar transiciones y efectos visuales</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="apariencia.animaciones"/>
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-grid" style="margin-top: 4px;">
+      <div class="form-group">
+        <label class="form-label">Idioma del sistema</label>
+        <select class="form-input form-select" [(ngModel)]="apariencia.idioma">
+          <option>Español (Perú)</option>
+          <option>Español (España)</option>
+          <option>English (US)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       ZONA DE PELIGRO
+  ══════════════════════════════════════════ -->
+  <div class="danger-section">
+    <div class="danger-head">
+      <div class="danger-icon-wrap">
+        <svg width="16" height="16" fill="none" stroke="#ef4444" viewBox="0 0 24 24">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-width="2"/>
+          <line x1="12" y1="9" x2="12" y2="13" stroke-width="2"/>
+          <line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="danger-title">Zona de Peligro</h2>
+        <p class="danger-sub">Estas acciones son irreversibles. Proceder con precaución.</p>
+      </div>
+    </div>
+    <div class="danger-actions">
+      <button class="danger-btn-ghost">
+        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" stroke-width="1.8"/>
+        </svg>
+        Limpiar caché del sistema
+      </button>
+      <button class="danger-btn-ghost">
+        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" stroke-width="1.8"/>
+          <polyline points="7 10 12 15 17 10" stroke-width="1.8"/>
+          <line x1="12" y1="15" x2="12" y2="3" stroke-width="1.8"/>
+        </svg>
+        Exportar todos los datos
+      </button>
+      <button class="danger-btn-solid">
+        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M4 4l16 16M4 20L20 4" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Restablecer configuración
+      </button>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,285 @@
+<div class="modal-overlay" (click)="cancel.emit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-icon-wrap">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" stroke-width="1.8"/>
+            <rect x="9" y="3" width="6" height="4" rx="1" stroke-width="1.8"/>
+            <path d="M9 12h6M9 16h4" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="modal-title">{{ title }}</h2>
+          <p class="modal-subtitle">{{ subtitle }}</p>
+        </div>
+      </div>
+      <button class="modal-close" (click)="cancel.emit()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M18 6L6 18M6 6l12 12" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+
+      @if (loadingCatalogs) {
+        <div class="loading-row">
+          <div class="spinner-sm"></div>
+          <span>Cargando datos...</span>
+        </div>
+      }
+
+      <form (ngSubmit)="onSubmit()" #f="ngForm">
+
+        <!-- ══ SECCIÓN 1: DATOS GENERALES ══ -->
+        <div class="section-block">
+          <div class="section-title">
+            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-width="1.8"/>
+              <circle cx="9" cy="7" r="4" stroke-width="1.8"/>
+            </svg>
+            Datos generales
+          </div>
+
+          <div class="form-grid">
+
+            <!-- Cliente -->
+            <div class="form-group">
+              <label class="form-label">Cliente <span class="required">*</span></label>
+              @if (!isReadOnly) {
+                <select class="form-input form-select"
+                        [class.input-error]="errors['idCustomer']"
+                        [(ngModel)]="form.idCustomer" name="idCustomer" required>
+                  <option [ngValue]="null" disabled>Selecciona un cliente</option>
+                  @for (c of customers; track c.idCustomer) {
+                    <option [ngValue]="c.idCustomer">{{ c.customerName }} {{ c.customerLastname }}</option>
+                  }
+                </select>
+                @if (customers.length === 0 && !loadingCatalogs) {
+                  <span class="form-hint warn">No hay clientes activos</span>
+                }
+                @if (errors['idCustomer']) {
+                  <span class="field-error">{{ errors['idCustomer'] }}</span>
+                }
+              } @else {
+                <input class="form-input" readonly [value]="selectedCustomerName"/>
+              }
+            </div>
+
+            <!-- Empleado -->
+            <div class="form-group">
+              <label class="form-label">Empleado asignado <span class="required">*</span></label>
+              @if (!isReadOnly) {
+                <select class="form-input form-select"
+                        [class.input-error]="errors['employeeId']"
+                        [(ngModel)]="form.employeeId" name="employeeId" required>
+                  <option [ngValue]="null" disabled>Selecciona un empleado</option>
+                  @for (e of employees; track e.employeeId) {
+                    <option [ngValue]="e.employeeId">{{ e.name }} {{ e.lastName }}</option>
+                  }
+                </select>
+                @if (employees.length === 0 && !loadingCatalogs) {
+                  <span class="form-hint warn">No hay empleados activos</span>
+                }
+                @if (errors['employeeId']) {
+                  <span class="field-error">{{ errors['employeeId'] }}</span>
+                }
+              } @else {
+                <input class="form-input" readonly [value]="selectedEmployeeName"/>
+              }
+            </div>
+
+            <!-- Fecha pedido — solo visible en modo vista (viene del backend) -->
+            @if (isReadOnly && order?.orderDate) {
+              <div class="form-group">
+                <label class="form-label">Fecha del pedido</label>
+                <input class="form-input" readonly [value]="order?.orderDate?.substring(0, 10) ?? ''"/>
+              </div>
+            }
+
+            <!-- Fecha entrega -->
+            <div class="form-group">
+              <label class="form-label">Fecha de entrega estimada <span class="required">*</span></label>
+              <input class="form-input"
+                     [class.input-error]="errors['estimatedDelivery']"
+                     type="date"
+                     [(ngModel)]="form.estimatedDelivery" name="estimatedDelivery"
+                     [min]="today"
+                     [readOnly]="isReadOnly" required/>
+              @if (errors['estimatedDelivery']) {
+                <span class="field-error">{{ errors['estimatedDelivery'] }}</span>
+              }
+            </div>
+
+            <!-- Notas -->
+            <div class="form-group form-full">
+              <label class="form-label">Notas adicionales</label>
+              <textarea class="form-input form-textarea"
+                        placeholder="Instrucciones de entrega, condiciones especiales..."
+                        [(ngModel)]="form.notes" name="notes"
+                        [readOnly]="isReadOnly" rows="2"></textarea>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══ SECCIÓN 2: PRODUCTOS ══ -->
+        <div class="section-block">
+          <div class="section-title">
+            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" stroke-width="1.8"/>
+              <path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z" stroke-width="1.8"/>
+            </svg>
+            Productos del pedido
+            @if (!isReadOnly) {
+              <button type="button" class="add-line-btn" (click)="addDetail()">
+                <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 5v14M5 12h14" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Agregar producto
+              </button>
+            }
+          </div>
+
+          @if (errors['details']) {
+            <span class="field-error" style="display: block; margin-bottom: 1rem;">{{ errors['details'] }}</span>
+          }
+          <div class="detail-table">
+            <!-- Cabecera -->
+            <div class="detail-head" [class.no-del]="isReadOnly">
+              <span class="col-product">Producto</span>
+              <span class="col-qty">Cant.</span>
+              <span class="col-price">P. Unit.</span>
+              <span class="col-sub">Subtotal</span>
+              @if (!isReadOnly) { <span class="col-del"></span> }
+            </div>
+
+            <!-- Filas -->
+            @for (line of details; track $index; let i = $index) {
+              <div class="detail-row" [class.no-del]="isReadOnly">
+
+                <div class="col-product">
+                  @if (!isReadOnly) {
+                    <select class="form-input detail-select"
+                            [(ngModel)]="line.productsSaleId"
+                            [name]="'product_' + i"
+                            (ngModelChange)="onProductChange(i)">
+                      <option [ngValue]="null" disabled>Seleccionar...</option>
+                      @for (p of products; track p.productsSaleId) {
+                        <option [ngValue]="p.productsSaleId">
+                          {{ p.productName }} ({{ p.availableStock }} {{ p.unitMeasurement }})
+                        </option>
+                      }
+                    </select>
+                  } @else {
+                    <span class="detail-text-bold">{{ getProductName(line.productsSaleId) }}</span>
+                  }
+                </div>
+
+                <div class="col-qty">
+                  @if (!isReadOnly) {
+                    <input class="form-input detail-input" type="number" min="1"
+                           [(ngModel)]="line.quantity" [name]="'qty_' + i"
+                           (ngModelChange)="onQtyOrPriceChange(i)" required/>
+                  } @else {
+                    <span class="detail-text">{{ line.quantity }}</span>
+                  }
+                </div>
+
+                <div class="col-price">
+                  @if (!isReadOnly) {
+                    <input class="form-input detail-input" type="number" min="0" step="0.01"
+                           [(ngModel)]="line.unitPrice" [name]="'price_' + i"
+                           (ngModelChange)="onQtyOrPriceChange(i)" required/>
+                  } @else {
+                    <span class="detail-text">{{ formatCurrency(line.unitPrice) }}</span>
+                  }
+                </div>
+
+                <div class="col-sub">
+                  <span class="subtotal-val">{{ formatCurrency(line.subtotal) }}</span>
+                </div>
+
+                @if (!isReadOnly) {
+                  <div class="col-del">
+                    <button type="button" class="del-line-btn"
+                            (click)="removeDetail(i)"
+                            [disabled]="details.length === 1">
+                      <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M18 6L6 18M6 6l12 12" stroke-width="2.2" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                }
+
+              </div>
+            }
+
+            @if (details.length === 0) {
+              <div class="detail-empty">Sin productos agregados</div>
+            }
+
+            <!-- Total -->
+            <div class="detail-total-row">
+              <span class="detail-total-label">Total estimado</span>
+              <span class="detail-total-val">{{ formatCurrency(totalCalculado) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ SECCIÓN 3: ESTADO ══ -->
+        <div class="section-block">
+          <div class="section-title">
+            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke-width="1.8"/>
+              <path d="M12 6v6l4 2" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Estado del pedido
+          </div>
+          <div class="status-section">
+            @if (!isReadOnly) {
+              <div class="status-selector">
+                @for (opt of statusOptions; track opt.value) {
+                  <button type="button"
+                          class="status-opt"
+                          [ngClass]="'status-opt-' + opt.value.replace(' ', '-')"
+                          [class.selected]="form.status === opt.value"
+                          (click)="form.status = opt.value">
+                    <span class="status-dot-sm"></span>
+                    {{ opt.label }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <div class="status-view-badge"
+                   [ngClass]="'status-view-' + normalizeStatus(order?.status).replace(' ', '-')">
+                <span class="status-dot-sm"></span>
+                {{ statusLabel(order?.status) }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" (click)="cancel.emit()">Cancelar</button>
+          @if (!isReadOnly) {
+            <button type="submit" class="btn btn-primary" [disabled]="!canSubmit">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" stroke-width="2"/>
+                <polyline points="17 21 17 13 7 13 7 21" stroke-width="2"/>
+                <polyline points="7 3 7 8 15 8" stroke-width="2"/>
+              </svg>
+              {{ mode === 'create' ? 'Crear Pedido' : 'Guardar cambios' }}
+            </button>
+          }
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

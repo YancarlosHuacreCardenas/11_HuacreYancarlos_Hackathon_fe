@@ -1,0 +1,27 @@
+services:
+  frontend:
+    image: yancarlos18/angularfrontend:latest   
+    container_name: BerryControl
+    ports:
+      - "4200:80"
+    environment:
+      # Apunta al contenedor del backend por nombre -- no necesita IP
+      # Funciona porque ambos contenedores están en la misma red my-network
+      - BACKEND_URL=http://springboot-sqlserver:5000
+  
+    networks:
+      - my-network
+
+# CONSUMIR UNA RED EXISTENTE CREADA POR OTRO COMPOSE
+networks:
+  my-network:
+    external: true   # Usa la red externa 'my-network' compartida con el backend y bd
+
+# ── Comandos útiles ──────────────────────────────────────────────────────────
+# Requisito: levantar primero docker-compose-be.yml
+#
+# Levantar:    docker compose -f docker-compose-fe.yml up -d
+# Bajar:       docker compose -f docker-compose-fe.yml down
+# Ver logs:    docker logs BerryControl -f
+#
+# Acceso:      http://IP_INSTANCIA:4200/dashboard

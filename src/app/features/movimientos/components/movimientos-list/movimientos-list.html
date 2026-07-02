@@ -1,0 +1,606 @@
+<div class="movimientos-page">
+
+  <!-- ── Header ── -->
+  <div class="page-header">
+    <div class="header-text">
+      <h1>Movimientos de Stock</h1>
+      <p class="subtitle">{{ stats.total }} movimientos registrados</p>
+    </div>
+    <button class="btn btn-primary btn-new" (click)="openCreate()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Nuevo Movimiento
+    </button>
+  </div>
+
+  <!-- ── Stats Cards ── -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon-wrapper purple-bg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 3h18v18H3z"></path>
+          <path d="M3 9h18M9 21V9"></path>
+        </svg>
+      </div>
+      <div class="stat-data">
+        <span class="stat-label">Total Movimientos</span>
+        <span class="stat-value purple-text">{{ stats.total }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrapper green-bg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+          <polyline points="17 6 23 6 23 12"></polyline>
+        </svg>
+      </div>
+      <div class="stat-data">
+        <span class="stat-label">Entradas</span>
+        <span class="stat-value green-text">{{ stats.entradas }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrapper red-bg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+          <polyline points="17 18 23 18 23 12"></polyline>
+        </svg>
+      </div>
+      <div class="stat-data">
+        <span class="stat-label">Salidas</span>
+        <span class="stat-value red-text">{{ stats.salidas }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrapper amber-bg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <div class="stat-data">
+        <span class="stat-label">Unidades Movidas</span>
+        <span class="stat-value amber-text">{{ stats.totalUnidades | number:'1.0-2' }}</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Filtros ── -->
+  <div class="filters-row">
+
+    <div class="search-input-wrapper">
+      <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" stroke-width="2" />
+        <path d="M21 21l-4.35-4.35" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input type="text" [ngModel]="searchQuery" (ngModelChange)="onSearch($event)"
+        placeholder="Buscar por motivo, producto, empleado..." class="search-input" />
+    </div>
+
+    <div class="filter-pills">
+      <button class="pill-btn" [class.active]="filterTipo === ''" (click)="filterTipo = ''; onFilterTipoChange()">
+        Todos
+      </button>
+      <button class="pill-btn pill-green" [class.active]="filterTipo === 'ENTRADA'"
+        (click)="filterTipo = 'ENTRADA'; onFilterTipoChange()">
+        ↑ Entradas
+      </button>
+      <button class="pill-btn pill-red" [class.active]="filterTipo === 'SALIDA'"
+        (click)="filterTipo = 'SALIDA'; onFilterTipoChange()">
+        ↓ Salidas
+      </button>
+    </div>
+
+    <div class="results-count">
+      <span>{{ filteredMovements.length }} resultados</span>
+    </div>
+
+  </div>
+
+  <!-- ── Tabla ── -->
+  <div class="table-container shadow-premium">
+    @if (isLoading) {
+    <div class="loading-overlay">
+      <div class="spinner"></div>
+      <p>Cargando movimientos...</p>
+    </div>
+    }
+
+    <table class="premium-table">
+      <thead>
+        <tr>
+          <th>N° Movimiento</th>
+          <th>Tipo</th>
+          <th>Motivo</th>
+          <th>Producto</th>
+          <th>Cantidad</th>
+          <th>Stock Antes</th>
+          <th>Stock Después</th>
+          <th>Empleado</th>
+          <th>Fecha</th>
+          <th class="actions-header">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of paginatedMovements; track m.movement) {
+        <tr class="table-row" [class.row-deleted]="m.status === 'INACTIVO'">
+
+          <!-- N° Movimiento -->
+          <td>
+            <span class="movement-code">{{ getMovementCode(m) }}</span>
+            @if (m.status === 'INACTIVO') {
+              <span class="deleted-badge">Eliminado</span>
+            }
+          </td>
+
+          <!-- Tipo badge -->
+          <td>
+            <span class="type-badge" [class.type-entrada]="m.movementType?.toUpperCase() === 'ENTRADA'"
+              [class.type-salida]="m.movementType?.toUpperCase() === 'SALIDA'">
+              <span class="type-icon">{{ getTypeIcon(m.movementType) }}</span>
+              {{ m.movementType }}
+            </span>
+          </td>
+
+          <!-- Motivo -->
+          <td>
+            <span class="reason-text">{{ m.movementReason }}</span>
+          </td>
+
+          <!-- Producto -->
+          <td>
+            <span class="product-text">{{ getProductName(m) }}</span>
+          </td>
+
+          <!-- Cantidad -->
+          <td>
+            <span class="quantity-text" [class.qty-entrada]="m.movementType?.toUpperCase() === 'ENTRADA'"
+              [class.qty-salida]="m.movementType?.toUpperCase() === 'SALIDA'">
+              {{ getTypeIcon(m.movementType) }} {{ m.quantity | number:'1.0-2' }}
+            </span>
+          </td>
+
+          <!-- Stock Antes -->
+          <td>
+            <span class="stock-text">{{ m.stockBefore | number:'1.0-2' }}</span>
+          </td>
+
+          <!-- Stock Después -->
+          <td>
+            <span class="stock-text font-bold">{{ m.stockAfter | number:'1.0-2' }}</span>
+          </td>
+
+          <!-- Empleado -->
+          <td>
+            <span class="employee-text">{{ m.employeeName || '—' }}</span>
+          </td>
+
+          <!-- Fecha -->
+          <td>
+            <span class="date-text">{{ formatDate(m.movementDate) }}</span>
+          </td>
+
+          <!-- Acciones -->
+          <td>
+            <div class="actions-cell">
+              <button class="action-btn view-btn" (click)="openView(m)" title="Ver detalle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              @if (m.status !== 'INACTIVO') {
+                <button class="action-btn edit-btn" (click)="openEdit(m)" title="Editar">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </button>
+                <button class="action-btn delete-btn" (click)="openDelete(m)" title="Eliminar">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              }
+              @if (m.status === 'INACTIVO') {
+                <button class="action-btn restore-btn" (click)="openRestore(m)" title="Restaurar">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 .49-4.33"></path>
+                  </svg>
+                </button>
+              }
+            </div>
+          </td>
+
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="10" class="empty-table-state">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <p>No se encontraron movimientos de stock.</p>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Paginación ── -->
+  @if (filteredMovements.length > pageSize) {
+  <div class="pagination-container">
+    <span class="pagination-info">{{ pageInfo }}</span>
+    <div class="pagination-buttons">
+      <button class="pag-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">Anterior</button>
+      @for (num of pageNumbers; track num) {
+      <button class="pag-btn num-btn" [class.active-page]="currentPage === num" (click)="goToPage(num)">{{ num }}</button>
+      }
+      <button class="pag-btn" [disabled]="currentPage === pageNumbers.length"
+        (click)="goToPage(currentPage + 1)">Siguiente</button>
+    </div>
+  </div>
+  }
+
+  <!-- ── Modal Crear / Editar ── -->
+  @if (modalMode === 'create' || modalMode === 'edit') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-card animated-slide-up" (click)="$event.stopPropagation()">
+
+      <!-- Header al estilo employee-form -->
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">
+            {{ modalMode === 'create' ? 'Nuevo Movimiento de Stock' : 'Editar Movimiento' }}
+          </div>
+          <div class="modal-subtitle-text">
+            {{ modalMode === 'create' ? 'Completa los datos del movimiento' : 'Actualiza los datos del movimiento' }}
+          </div>
+        </div>
+        <button class="modal-close-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      <form (ngSubmit)="onSave()" #movForm="ngForm" class="modal-form">
+
+        <!-- Sección: Tipo y Movimiento -->
+        <div class="form-section-title">Tipo de Movimiento</div>
+        <div class="form-group">
+          <label>Seleccionar tipo *</label>
+          <div class="type-selector">
+            <button type="button" class="type-option" [class.selected-entrada]="formMovementType === 'ENTRADA'"
+              (click)="formMovementType = 'ENTRADA'">
+              <span class="type-opt-icon">↑</span> ENTRADA
+            </button>
+            <button type="button" class="type-option" [class.selected-salida]="formMovementType === 'SALIDA'"
+              (click)="formMovementType = 'SALIDA'">
+              <span class="type-opt-icon">↓</span> SALIDA
+            </button>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Sección: Información del Movimiento -->
+        <div class="form-section-title">Información del Movimiento</div>
+
+        <div class="form-group">
+          <label for="form-reason">Motivo *</label>
+          <input type="text" id="form-reason" name="formMovementReason" [(ngModel)]="formMovementReason"
+            [class.input-error]="errors['movementReason']"
+            placeholder="Ej: Venta, Compra, Ajuste de inventario..." />
+          @if (errors['movementReason']) {
+            <span class="field-error">{{ errors['movementReason'] }}</span>
+          }
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="form-qty">Cantidad *</label>
+            <input type="number" id="form-qty" name="formQuantity" [(ngModel)]="formQuantity" min="0.01"
+              step="0.01" [class.input-error]="errors['quantity']" />
+            @if (errors['quantity']) {
+              <span class="field-error">{{ errors['quantity'] }}</span>
+            }
+          </div>
+          <div class="form-group">
+            <label for="form-date">Fecha y Hora</label>
+            <input type="datetime-local" id="form-date" name="formMovementDate" [(ngModel)]="formMovementDate" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="form-comments">Comentarios *</label>
+          <textarea id="form-comments" name="formComments" [(ngModel)]="formComments" rows="3"
+            [class.input-error]="errors['comments']"
+            placeholder="Observaciones adicionales sobre el movimiento..."></textarea>
+          @if (errors['comments']) {
+            <span class="field-error">{{ errors['comments'] }}</span>
+          }
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Sección: Relaciones -->
+        <div class="form-section-title">Vínculos del Movimiento</div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="form-employee">Empleado Responsable *</label>
+            <select id="form-employee" name="formEmployeeId" [(ngModel)]="formEmployeeId"
+              [class.input-error]="errors['employeeId']">
+              <option [ngValue]="null" disabled>Seleccione Responsable</option>
+              @for (emp of employees; track emp.employeeId) {
+                <option [ngValue]="emp.employeeId">{{ emp.name }} {{ emp.lastName }}</option>
+              }
+            </select>
+            @if (errors['employeeId']) {
+              <span class="field-error">{{ errors['employeeId'] }}</span>
+            }
+          </div>
+          <div class="form-group">
+            <label for="form-prod-sale">Producto Venta</label>
+            <select id="form-prod-sale" name="formProductsSaleId" [(ngModel)]="formProductsSaleId"
+              [class.input-error]="errors['product']">
+              <option [ngValue]="null">Ninguno</option>
+              @for (prod of productsSale; track prod.productsSaleId) {
+                <option [ngValue]="prod.productsSaleId">{{ prod.productName }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="form-prod-supply">Insumo</label>
+            <select id="form-prod-supply" name="formProductId" [(ngModel)]="formProductId"
+              [class.input-error]="errors['product']">
+              <option [ngValue]="null">Ninguno</option>
+              @for (ins of productSupplies; track ins.productId) {
+                <option [ngValue]="ins.productId">{{ ins.productName }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="form-sale">Venta Relacionada</label>
+            <select id="form-sale" name="formSaleId" [(ngModel)]="formSaleId">
+              <option [ngValue]="null">Ninguno</option>
+              @for (s of sales; track s.saleId) {
+                <option [ngValue]="s.saleId">Venta #{{ s.saleId }} ({{ s.customerName }})</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="form-purchase">Compra Relacionada</label>
+            <select id="form-purchase" name="formIdPurchase" [(ngModel)]="formIdPurchase">
+              <option [ngValue]="null">Ninguno</option>
+              @for (p of purchases; track p.idPurchase) {
+                <option [ngValue]="p.idPurchase">Compra #{{ p.idPurchase }} ({{ p.supplier?.companyName }})</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="form-batch">Lote Producción</label>
+            <select id="form-batch" name="formBatchId" [(ngModel)]="formBatchId">
+              <option [ngValue]="null">Ninguno</option>
+              @for (b of batches; track b.batchId) {
+                <option [ngValue]="b.batchId">Lote #{{ b.batchId }} ({{ b.productSale?.productName || 'Lote sin producto' }})</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (errors['product']) {
+          <span class="field-error">{{ errors['product'] }}</span>
+        }
+
+        <!-- Preview del movimiento -->
+        <div class="movement-preview" [class.preview-entrada]="formMovementType === 'ENTRADA'"
+          [class.preview-salida]="formMovementType === 'SALIDA'">
+          <span class="preview-icon">{{ getTypeIcon(formMovementType) }}</span>
+          <span class="preview-text">
+            {{ formMovementType }} de <strong>{{ formQuantity | number:'1.0-2' }}</strong> unidades
+          </span>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-ghost" (click)="closeModal()">Cancelar</button>
+          <button type="submit" class="btn btn-purple">
+            {{ modalMode === 'create' ? 'Registrar Movimiento' : 'Actualizar' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+  }
+
+
+  <!-- ── Modal Ver Detalle ── -->
+  @if (modalMode === 'view' && selectedMovement) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-card view-modal animated-slide-up" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2 class="modal-title">Detalle {{ getMovementCode(selectedMovement) }}</h2>
+        <button class="modal-close-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="view-content">
+
+        <!-- Badge tipo grande -->
+        <div class="view-type-banner"
+          [class.banner-entrada]="selectedMovement.movementType?.toUpperCase() === 'ENTRADA'"
+          [class.banner-salida]="selectedMovement.movementType?.toUpperCase() === 'SALIDA'">
+          <span class="banner-icon">{{ getTypeIcon(selectedMovement.movementType) }}</span>
+          <span class="banner-label">{{ selectedMovement.movementType }}</span>
+          <span class="banner-qty">{{ selectedMovement.quantity | number:'1.0-2' }} unidades</span>
+        </div>
+
+        <div class="view-grid">
+          <div class="view-item">
+            <span class="view-label">Motivo</span>
+            <span class="view-value">{{ selectedMovement.movementReason }}</span>
+          </div>
+          <div class="view-item">
+            <span class="view-label">Empleado</span>
+            <span class="view-value">{{ selectedMovement.employeeName || '—' }}</span>
+          </div>
+          <div class="view-item">
+            <span class="view-label">Producto Venta</span>
+            <span class="view-value">{{ selectedMovement.productSaleName || '—' }}</span>
+          </div>
+          <div class="view-item">
+            <span class="view-label">Insumo</span>
+            <span class="view-value">{{ selectedMovement.productSupplyName || '—' }}</span>
+          </div>
+          <div class="view-item">
+            <span class="view-label">Stock Antes</span>
+            <span class="view-value">{{ selectedMovement.stockBefore | number:'1.0-2' }}</span>
+          </div>
+          <div class="view-item">
+            <span class="view-label">Stock Después</span>
+            <span class="view-value font-bold">{{ selectedMovement.stockAfter | number:'1.0-2' }}</span>
+          </div>
+          <div class="view-item">
+            <span class="view-label">Fecha Movimiento</span>
+            <span class="view-value">{{ formatDateTime(selectedMovement.movementDate) }}</span>
+          </div>
+          <div class="view-item">
+            <span class="view-label">Registrado</span>
+            <span class="view-value">{{ formatDateTime(selectedMovement.createdAt) }}</span>
+          </div>
+          @if (selectedMovement.saleId) {
+          <div class="view-item">
+            <span class="view-label">ID Venta</span>
+            <span class="view-value">#{{ selectedMovement.saleId }}</span>
+          </div>
+          }
+          @if (selectedMovement.idPurchase) {
+          <div class="view-item">
+            <span class="view-label">ID Compra</span>
+            <span class="view-value">#{{ selectedMovement.idPurchase }}</span>
+          </div>
+          }
+          @if (selectedMovement.batchId) {
+          <div class="view-item">
+            <span class="view-label">ID Lote</span>
+            <span class="view-value">#{{ selectedMovement.batchId }}</span>
+          </div>
+          }
+        </div>
+
+        @if (selectedMovement.comments) {
+        <div class="view-comments-box">
+          <span class="view-label">Comentarios</span>
+          <p class="view-comments-text">{{ selectedMovement.comments }}</p>
+        </div>
+        }
+
+      </div>
+
+      <div class="modal-footer-actions">
+        <button class="btn btn-secondary" (click)="closeModal()">Cerrar</button>
+        <button class="btn btn-primary" (click)="openEdit(selectedMovement); modalMode = 'edit'">Editar</button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+  <!-- ── Modal Eliminar ── -->
+  @if (modalMode === 'delete' && selectedMovement) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-card confirm-modal animated-slide-up" (click)="$event.stopPropagation()">
+
+      <div class="confirm-header">
+        <div class="warning-icon-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <h2>Eliminar Movimiento</h2>
+      </div>
+
+      <div class="confirm-body">
+        <p>¿Está seguro que desea eliminar el movimiento
+          <span class="confirm-code">{{ getMovementCode(selectedMovement) }}</span>?</p>
+        <p class="confirm-subtext">El movimiento quedará desactivado. Podrá restaurarlo más adelante.</p>
+      </div>
+
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancelar</button>
+        <button class="btn btn-primary danger-action-btn" (click)="onDelete()">Confirmar eliminación</button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+  <!-- ── Modal Restaurar ── -->
+  @if (modalMode === 'restore' && selectedMovement) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-card confirm-modal animated-slide-up" (click)="$event.stopPropagation()">
+
+      <div class="confirm-header">
+        <div class="restore-icon-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 .49-4.33"></path>
+          </svg>
+        </div>
+        <h2>Restaurar Movimiento</h2>
+      </div>
+
+      <div class="confirm-body">
+        <p>¿Desea restaurar el movimiento
+          <span class="confirm-code restore-code">{{ getMovementCode(selectedMovement) }}</span>?</p>
+        <p class="confirm-subtext">El movimiento volverá a estar activo en el sistema.</p>
+      </div>
+
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancelar</button>
+        <button class="btn restore-action-btn" (click)="onRestore()">Confirmar restauración</button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+  <!-- ── Toasts ── -->
+  <div class="toast-container">
+    @for (t of toasts; track t.id) {
+    <div class="toast animate-slide-in" [class.toast-error]="t.type === 'error'">
+      <div class="toast-icon">
+        @if (t.type === 'success') {
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        } @else {
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        }
+      </div>
+      <span class="toast-msg">{{ t.msg }}</span>
+    </div>
+    }
+  </div>
+
+</div>

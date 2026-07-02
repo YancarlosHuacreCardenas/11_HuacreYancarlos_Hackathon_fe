@@ -1,0 +1,405 @@
+<div class="insumos-page">
+
+  <!-- ── Top Header ── -->
+  <div class="page-header">
+    <div class="header-text">
+      <h1>Inventario de Insumos</h1>
+      <p class="subtitle">{{ stats.total }} insumos registrados</p>
+    </div>
+    <button class="btn btn-primary btn-new" (click)="openCreate()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Nuevo Insumo
+    </button>
+  </div>
+
+  <!-- ── Statistics Cards Grid ── -->
+  <div class="stats-grid">
+
+    <!-- Total Insumos -->
+    <div class="stat-card total-card">
+      <div class="stat-icon-wrapper purple-bg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"></path>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+      </div>
+      <div class="stat-data">
+        <span class="stat-label">Total Insumos</span>
+        <span class="stat-value purple-text">{{ stats.total }}</span>
+      </div>
+    </div>
+
+    <!-- Bajo Stock -->
+    <div class="stat-card low-card">
+      <div class="stat-icon-wrapper amber-bg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div class="stat-data">
+        <span class="stat-label">Bajo Stock</span>
+        <span class="stat-value amber-text">{{ stats.bajoStock }}</span>
+      </div>
+    </div>
+
+    <!-- Agotados -->
+    <div class="stat-card exhausted-card">
+      <div class="stat-icon-wrapper red-bg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+      </div>
+      <div class="stat-data">
+        <span class="stat-label">Agotados</span>
+        <span class="stat-value red-text">{{ stats.agotados }}</span>
+      </div>
+    </div>
+
+    <!-- Valor Total -->
+    <div class="stat-card value-card">
+      <div class="stat-icon-wrapper green-bg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </div>
+      <div class="stat-data">
+        <span class="stat-label">Valor Total</span>
+        <span class="stat-value green-text">S/ {{ stats.valuation | number:'1.0-0' }}</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Stock Warning Banner ── -->
+  @if (stockAlerts.length > 0 && filterEstado !== 'inactivos') {
+  <div class="alerts-banner animate-fade-in">
+    <div class="alert-title-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>Alertas de Stock</span>
+    </div>
+    <div class="alerts-list">
+      @for (alert of stockAlerts; track alert.name) {
+      <span class="alert-pill" [class.danger-pill]="alert.type === 'agotado'">
+        {{ alert.name }} — {{ alert.type === 'agotado' ? 'Agotado' : alert.stock + ' ' + alert.unit + ' (mín. ' +
+        alert.min + ')' }}
+      </span>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- ── Filters and Searches Area ── -->
+  <div class="filters-row">
+
+    <!-- Search Bar -->
+    <div class="search-input-wrapper">
+      <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" stroke-width="2" />
+        <path d="M21 21l-4.35-4.35" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input type="text" [ngModel]="searchQuery" (ngModelChange)="onSearch($event)"
+        placeholder="Buscar insumo, código, proveedor..." class="search-input" />
+    </div>
+
+    <!-- Category Dropdown -->
+    <div class="dropdown-wrapper">
+      <select [(ngModel)]="filterCategoria" (change)="onFilterCategoryChange()" class="filter-select">
+        <option value="">Todas las categorías</option>
+        <option value="1">Semillas</option>
+        <option value="2">Fertilizantes</option>
+        <option value="3">Herramientas</option>
+        <option value="4">Insecticidas</option>
+        <option value="5">Sustratos</option>
+        <option value="6">Envases</option>
+      </select>
+    </div>
+
+    <!-- Status Dropdown -->
+    <div class="dropdown-wrapper">
+      <select [(ngModel)]="filterEstado" (change)="onFilterStatusChange()" class="filter-select">
+        <option value="activos">Estados: Activos</option>
+        <option value="inactivos">Estados: Inactivos (Eliminados)</option>
+        <option value="todos">Todos los Estados</option>
+      </select>
+    </div>
+
+    <!-- Results Counter -->
+    <div class="results-count">
+      <span>{{ filteredProducts.length }} resultados</span>
+    </div>
+
+  </div>
+
+  <!-- ── Insumos Data Table ── -->
+  <div class="table-container shadow-premium">
+    @if (isLoading) {
+    <div class="loading-overlay">
+      <div class="spinner"></div>
+      <p>Cargando insumos...</p>
+    </div>
+    }
+
+    <table class="premium-table">
+      <thead>
+        <tr>
+          <th>Insumo</th>
+          <th>Categoría</th>
+          <th>Stock</th>
+          <th>Precio Unit.</th>
+          <th>Valor Total</th>
+          <th>Proveedor</th>
+          <th>Estado</th>
+          <th>Actualizado</th>
+          <th class="actions-header">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (prod of paginatedProducts; track prod.productId) {
+        <tr class="table-row">
+
+          <!-- Insumo: Image + Name + Code -->
+          <td>
+            <div class="insumo-info-cell">
+              <div class="insumo-img-box">
+                @if (prod.productImage && prod.productImage !==
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=') {
+                <img [src]="'data:image/png;base64,' + prod.productImage" alt="Insumo" />
+                } @else {
+                <div class="insumo-img-placeholder">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                  </svg>
+                </div>
+                }
+              </div>
+              <div class="insumo-text-box">
+                <span class="insumo-name" (click)="openView(prod.productId)">{{ prod.productName }}</span>
+                <span class="insumo-code">{{ getProductCode(prod) }}</span>
+              </div>
+            </div>
+          </td>
+
+          <!-- Categoría Badge -->
+          <td>
+            <span class="badge {{ getCategoryColor(prod) }}">
+              {{ getCategoryName(prod) }}
+            </span>
+          </td>
+
+          <!-- Stock Progress Indicator -->
+          <td>
+            <div class="stock-cell">
+              <div class="stock-values">
+                <span class="stock-amount font-bold" [style.color]="getStockColor(prod)">
+                  {{ prod.availableStock }}
+                </span>
+                <span class="stock-unit">{{ prod.unitMeasurement }}</span>
+              </div>
+              <div class="stock-progress-bar-bg">
+                <div class="stock-progress-bar-fill" [style.width.%]="getStockPercent(prod)"
+                  [style.background-color]="getStockColor(prod)">
+                </div>
+              </div>
+            </div>
+          </td>
+
+          <!-- Precio Unitario -->
+          <td>
+            <span class="currency-text">S/ {{ prod.price | number:'1.2-2' }}</span>
+          </td>
+
+          <!-- Valor Total (Calculado) -->
+          <td>
+            <span class="currency-total">S/ {{ (prod.price * prod.availableStock) | number:'1.2-2' }}</span>
+          </td>
+
+          <!-- Proveedor -->
+          <td>
+            <span class="supplier-text">{{ getSupplierName(prod) }}</span>
+          </td>
+
+          <!-- Estado badge -->
+          <td>
+            <span class="status-badge {{ getStatusClass(prod) }}">
+              {{ getStatusLabel(prod) }}
+            </span>
+          </td>
+
+          <!-- Fecha de Actualización -->
+          <td>
+            <span class="date-text">{{ (prod.updatedAt || prod.createdAt || '2026-05-16') | date:'dd/MM/yyyy' }}</span>
+          </td>
+
+          <!-- Actions buttons -->
+          <td>
+            <div class="actions-cell">
+
+              <!-- View Detail -->
+              <button class="action-btn view-btn" (click)="openView(prod.productId)" title="Ver Detalle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+
+              @if (!prod.deletedAt) {
+              <!-- Edit Button -->
+              <button class="action-btn edit-btn" (click)="openEdit(prod.productId)" title="Editar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </button>
+
+              <!-- Delete logical Button -->
+              <button class="action-btn delete-btn" (click)="openDelete(prod.productId)" title="Inactivos/Eliminar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+              } @else {
+              <!-- Restore Button -->
+              <button class="action-btn restore-btn" (click)="openRestore(prod.productId)" title="Restaurar Insumo">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+              }
+
+            </div>
+          </td>
+
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="9" class="empty-table-state">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <p>No se encontraron insumos que coincidan con la búsqueda o el estado seleccionado.</p>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Table Pagination ── -->
+  @if (filteredProducts.length > pageSize) {
+  <div class="pagination-container">
+    <span class="pagination-info">{{ pageInfo }}</span>
+    <div class="pagination-buttons">
+      <button class="pag-btn prev-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+        Anterior
+      </button>
+      @for (num of pageNumbers; track num) {
+      <button class="pag-btn num-btn" [class.active-page]="currentPage === num" (click)="goToPage(num)">
+        {{ num }}
+      </button>
+      }
+      <button class="pag-btn next-btn" [disabled]="currentPage === pageNumbers.length"
+        (click)="goToPage(currentPage + 1)">
+        Siguiente
+      </button>
+    </div>
+  </div>
+  }
+
+  <!-- ── Modal Forms: Create / Edit / View ── -->
+  @if (modalMode === 'create' || modalMode === 'edit' || modalMode === 'view') {
+  <app-insumos-form [mode]="modalMode === 'view' ? 'view' : (modalMode === 'edit' ? 'edit' : 'create')"
+    [product]="selectedProduct" (save)="onSaveProduct($event)" (cancel)="closeModal()">
+  </app-insumos-form>
+  }
+
+  <!-- ── Logical Delete Modal Confirmation ── -->
+  @if (modalMode === 'delete' && selectedProduct) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-container confirm-modal" (click)="$event.stopPropagation()">
+      <div class="confirm-header">
+        <div class="warning-icon-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <h2>Eliminar Insumo</h2>
+      </div>
+      <div class="confirm-body">
+        <p>¿Está seguro que desea eliminar el insumo <strong>{{ selectedProduct.productName }}</strong>?</p>
+        <p class="confirm-subtext">El insumo ya no se mostrará como activo en el almacén, pero podrá restaurarlo más
+          adelante desde la sección de inactivos.</p>
+      </div>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancelar</button>
+        <button class="btn btn-primary danger-action-btn" (click)="onDeleteProduct()">Confirmar eliminación</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ── Restore Modal Confirmation ── -->
+  @if (modalMode === 'restore' && selectedProduct) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-container confirm-modal" (click)="$event.stopPropagation()">
+      <div class="confirm-header">
+        <div class="warning-icon-badge success-icon-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </div>
+        <h2>Restaurar Insumo</h2>
+      </div>
+      <div class="confirm-body">
+        <p>¿Desea restaurar el insumo <strong>{{ selectedProduct.productName }}</strong>?</p>
+        <p class="confirm-subtext">Esto reactivará el insumo e integrará nuevamente sus existencias en los cálculos
+          activos de inventario.</p>
+      </div>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancelar</button>
+        <button class="btn btn-primary success-action-btn" (click)="onRestoreProduct()">Restaurar</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ── Toast Notifications Box ── -->
+  <div class="toast-container">
+    @for (t of toasts; track t.id) {
+    <div class="toast animate-slide-in" [class.toast-error]="t.type === 'error'">
+      <div class="toast-icon">
+        @if (t.type === 'success') {
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        } @else {
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        }
+      </div>
+      <span class="toast-msg">{{ t.msg }}</span>
+    </div>
+    }
+  </div>
+
+</div>
